@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #f5f3ec;
+  --surface: #ffffff;
+  --surface-2: #f9f7f0;
+  --ink: #14201a;
+  --ink-2: #2a3a31;
+  --muted: #5f6b62;
+  --muted-2: #8a9087;
+  --line: #dfd9c8;
+  --line-2: #ece7d6;
+  --accent: #1f5230;
+  --accent-soft: #e3eee4;
+  --accent-ink: #143820;
+  --gold: #b3892b;
+  --gold-soft: #f3ead3;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tnum { font-variant-numeric: tabular-nums; }

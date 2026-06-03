@@ -1,0 +1,15 @@
+{
+  "framework": "nextjs",
+  "buildCommand": "npm run build",
+  "devCommand": "npm run dev",
+  "installCommand": "npm install",
+  "regions": ["iad1"],
+  "functions": {
+    "src/app/api/ask/route.ts": {
+      "maxDuration": 60
+    },
+    "src/app/api/sync/[vendor]/route.ts": {
+      "maxDuration": 300
+    }
+  }
+}

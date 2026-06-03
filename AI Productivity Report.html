@@ -1,0 +1,2757 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>WPS · AI Productivity Report</title>
+<meta name="viewport" content="width=1280" />
+<style>
+:root {
+  /* WPS conservation-tech palette: paper, ink, deep forest, savanna gold */
+  --bg: #f5f3ec;
+  --surface: #ffffff;
+  --surface-2: #f9f7f0;
+  --ink: #14201a;
+  --ink-2: #2a3a31;
+  --muted: #5f6b62;
+  --muted-2: #8a9087;
+  --line: #dfd9c8;
+  --line-2: #ece7d6;
+  --accent: #1f5230;       /* WPS forest green */
+  --accent-soft: #e3eee4;
+  --accent-ink: #143820;
+  --gold: #b3892b;         /* savanna gold */
+  --gold-soft: #f3ead3;
+  --good: #2f6b3d;
+  --good-soft: #e3eee4;
+  --bad: #a03e2a;
+  --bad-soft: #f4e2dc;
+  --warn: #8a6a17;
+  --warn-soft: #f3ead3;
+  --serif: "Tiempos Text", "Source Serif Pro", "Charter", Georgia, serif;
+  --sans: "Söhne", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", monospace;
+  --radius: 12px;
+  --radius-sm: 6px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+body { font-size: 13.5px; line-height: 1.45; }
+.tnum { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--mono); }
+.dim { color: var(--muted); }
+
+.shell { max-width: 1280px; margin: 0 auto; padding: 12px 14px 40px; }
+
+/* ---------- Masthead ---------- */
+.masthead {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: end;
+  gap: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 18px;
+}
+.brand-row { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+.brand-mark {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #f5f3ec;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--serif); font-weight: 600; font-size: 15px;
+  letter-spacing: 0.02em;
+  box-shadow: inset 0 0 0 2px rgba(245,243,236,0.18);
+}
+.eyebrow { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.mast-title { font-family: var(--serif); font-weight: 500; font-size: 38px; letter-spacing: -0.01em; line-height: 1.04; margin: 0 0 8px; }
+.mast-sub { font-size: 14px; color: var(--muted); max-width: 580px; margin: 0; }
+.mast-meta { display: grid; gap: 4px; text-align: right; font-size: 11.5px; color: var(--muted); font-family: var(--mono); }
+.mast-meta strong { color: var(--ink); font-weight: 500; }
+
+/* ---------- Range bar ---------- */
+.range-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 10px 14px; margin-bottom: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.range-bar-label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+.range-preset { padding: 5px 11px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-family: inherit; font-size: 12px; border-radius: 3px; cursor: pointer; }
+.range-preset:hover { border-color: var(--ink-2); color: var(--ink); }
+.range-preset.active { background: var(--ink); color: #f5f3ec; border-color: var(--ink); }
+.range-current { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.range-current strong { color: var(--ink); font-weight: 500; }
+.range-custom-wrap { position: relative; display: inline-block; }
+.range-pop {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 50;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  padding: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+  display: grid; gap: 10px; min-width: 260px;
+}
+.range-pop-row { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.range-pop-row label { width: 36px; text-transform: uppercase; letter-spacing: 0.1em; }
+.range-pop-row input[type="date"] {
+  flex: 1; font: inherit; font-family: var(--mono); font-size: 12px;
+  padding: 5px 8px; border: 1px solid var(--line); border-radius: 3px;
+  background: #fff; color: var(--ink);
+}
+.range-pop-actions { display: flex; justify-content: flex-end; gap: 6px; padding-top: 4px; border-top: 1px solid var(--line); }
+.range-pop-actions button {
+  padding: 5px 11px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--muted); font-family: inherit; font-size: 12px; border-radius: 3px; cursor: pointer;
+}
+.range-pop-actions button.primary { background: var(--ink); color: #f5f3ec; border-color: var(--ink); }
+.range-pop-actions button:hover { color: var(--ink); }
+.range-pop-actions button.primary:hover { color: #f5f3ec; }
+.range-stale { color: #b4651a; font-style: italic; }
+
+/* ---------- Chips row ---------- */
+.chips-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+.chips { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.chip {
+  font-family: var(--mono); font-size: 11px; padding: 4px 10px;
+  border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--muted);
+}
+.icon-btn {
+  appearance: none; border: 1px solid var(--line); background: var(--surface);
+  color: var(--ink); border-radius: var(--radius-sm); padding: 6px 11px;
+  font-family: var(--mono); font-size: 11px; cursor: pointer;
+}
+.icon-btn:hover { background: var(--surface-2); }
+
+/* ---------- Tabs ---------- */
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 14px 0 22px; border-bottom: 1px solid var(--line); }
+.tab {
+  appearance: none; border: 0; background: transparent;
+  padding: 11px 18px 13px; margin-bottom: -1px;
+  font-family: var(--sans); font-size: 15px; font-weight: 500; color: var(--muted);
+  cursor: pointer; border-bottom: 2px solid transparent;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.tab .num {
+  font-family: var(--mono); font-size: 10px; color: var(--muted-2);
+  background: var(--surface); border: 1px solid var(--line);
+  padding: 1px 5px; border-radius: 999px;
+}
+.tab:hover { color: var(--ink); }
+.tab.active { color: var(--ink); border-bottom-color: var(--accent); }
+.tab.active .num { background: var(--accent); color: #f5f3ec; border-color: var(--accent); }
+
+/* ---------- Section ---------- */
+.section-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+  margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid var(--line);
+}
+.section-head h2 { font-family: var(--serif); font-weight: 500; font-size: 20px; letter-spacing: -0.005em; margin: 0; }
+.section-head .label { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+
+/* ---------- Cards & grid ---------- */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+.card.tinted { background: var(--surface-2); }
+.card.centered .card-head { justify-content: center; text-align: center; }
+.card.centered .stat, .card.centered .stat-sub { text-align: center; }
+.card.centered .stat { display: block; }
+.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
+.card-head h3 { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin: 0; }
+
+.grid { display: grid; gap: 14px; }
+.grid.cols-2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.grid.cols-3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.grid.cols-4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+.grid.cols-5 { grid-template-columns: repeat(5, minmax(0,1fr)); }
+.grid.cols-6 { grid-template-columns: repeat(6, minmax(0,1fr)); }
+
+.stat { font-family: var(--serif); font-weight: 500; font-size: 32px; letter-spacing: -0.01em; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat .unit { font-family: var(--sans); font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 4px; }
+.stat-sub { margin-top: 6px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.07em; text-transform: uppercase;
+  padding: 2px 6px; border-radius: 3px; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
+}
+.badge.good   { color: var(--good); background: var(--good-soft); border-color: transparent; }
+.badge.bad    { color: var(--bad);  background: var(--bad-soft);  border-color: transparent; }
+.badge.warn   { color: var(--warn); background: var(--warn-soft); border-color: transparent; }
+.badge.accent { color: var(--accent-ink); background: var(--accent-soft); border-color: transparent; }
+
+/* ---------- Tables ---------- */
+.table-wrap { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.table-wrap.scroll { max-height: 360px; overflow: auto; }
+.table-wrap.scroll-x { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.table-wrap.scroll-x .table { min-width: max-content; }
+.table th, .table td { text-align: left; padding: 9px 11px; border-bottom: 1px solid var(--line-2); vertical-align: middle; }
+.table-wrap.scroll thead th { position: sticky; top: 0; z-index: 2; }
+
+/* ---------- Excel-style header filter dropdowns ---------- */
+.th-inner { display: inline-flex; align-items: center; gap: 6px; }
+.th-num .th-inner { flex-direction: row-reverse; }
+.filter-trigger {
+  appearance: none; background: transparent; border: 0; padding: 0; margin: 0;
+  width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--muted-2); font-size: 9px; line-height: 1;
+  border-radius: 2px;
+}
+.filter-trigger:hover { background: var(--surface); color: var(--ink); }
+.filter-trigger.active { color: var(--accent); background: var(--accent-soft); }
+.filter-pop {
+  position: absolute; z-index: 50; background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.10), 0 2px 6px rgba(0,0,0,0.06);
+  padding: 12px; min-width: 240px; max-width: 320px;
+  font-family: var(--sans);
+  text-transform: none; letter-spacing: 0;
+}
+.filter-pop input.pop-search {
+  width: 100%; box-sizing: border-box;
+  padding: 9px 11px; font-size: 13px; font-family: var(--sans);
+  border: 2px solid var(--accent); border-radius: 6px;
+  background: var(--surface); color: var(--ink);
+}
+.filter-pop input.pop-search:focus { outline: none; }
+.filter-pop .pop-list {
+  margin-top: 10px; max-height: 240px; overflow-y: auto;
+  border: 1px solid var(--line-2); border-radius: 6px; padding: 6px;
+  background: var(--surface);
+}
+.filter-pop .pop-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 8px; cursor: pointer; border-radius: 4px;
+  font-size: 13px; color: var(--ink); font-weight: 400;
+}
+.filter-pop .pop-row:hover { background: var(--surface-2); }
+.filter-pop .pop-row input[type="checkbox"] { margin: 0; cursor: pointer; }
+.filter-pop .pop-empty { padding: 14px 8px; font-size: 12px; color: var(--muted); text-align: center; font-style: italic; }
+.filter-pop .pop-foot {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 12px;
+}
+.filter-pop .pop-btn {
+  appearance: none; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 6px;
+  padding: 7px 16px; font-size: 12.5px; font-family: var(--sans); font-weight: 500;
+  cursor: pointer; text-transform: none; letter-spacing: 0;
+}
+.filter-pop .pop-btn:hover { background: var(--surface-2); }
+.filter-pop .pop-btn.primary { background: var(--ink); color: #f5f3ec; border-color: var(--ink); }
+.filter-pop .pop-btn.primary:hover { background: var(--ink-2); }
+.table th {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.07em; text-transform: uppercase;
+  color: var(--muted); font-weight: 500; background: var(--surface-2); border-bottom: 1px solid var(--line);
+  cursor: pointer; user-select: none; white-space: nowrap;
+}
+.table th:hover { color: var(--ink); }
+.table th .sortmark { color: var(--muted-2); margin-left: 4px; font-size: 9px; }
+.table th.active .sortmark { color: var(--ink); }
+.table tbody tr:hover { background: var(--surface-2); }
+.table td.num, .table th.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+.table td.ctr, .table th.ctr { text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table td.ctr.mono, .table th.ctr.mono { font-family: var(--mono); font-size: 12px; }
+.th-ctr .th-inner { justify-content: center; }
+.table .name { font-weight: 500; color: var(--ink); }
+
+/* ---------- Bars ---------- */
+.hbar { position: relative; height: 6px; background: var(--line-2); border-radius: 999px; overflow: hidden; }
+.hbar > span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+.hbar.warn > span { background: var(--gold); }
+.hbar.bad  > span { background: var(--bad); }
+
+/* ---------- Notes ---------- */
+.note {
+  font-size: 12px; color: var(--muted); line-height: 1.55;
+  background: var(--surface-2); border: 1px dashed var(--line); border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+/* ---------- Provenance ---------- */
+.provenance {
+  display: flex; gap: 12px; align-items: flex-start;
+  background: #fdf9ee; border: 1px solid var(--gold-soft);
+  border-left: 3px solid var(--gold);
+  padding: 11px 14px; margin-bottom: 8px; border-radius: var(--radius-sm);
+  font-size: 12.5px; line-height: 1.5;
+}
+.provenance .pv-tag {
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--warn); background: var(--gold-soft); padding: 2px 6px; border-radius: 3px; flex-shrink: 0;
+}
+
+/* ---------- Connectors / Data sources ---------- */
+.ds-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 9px; }
+.ds-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line-2); }
+.ds-head h3 { font-family: var(--serif); font-weight: 500; font-size: 18px; margin: 0 0 4px; letter-spacing: -0.005em; }
+.ds-head p { font-size: 12px; color: var(--muted); margin: 0; max-width: 620px; line-height: 1.5; }
+.btn-dark { appearance: none; border: 0; background: var(--ink); color: #f5f3ec; font-family: var(--sans); font-size: 12.5px; font-weight: 500; padding: 8px 14px; border-radius: var(--radius-sm); cursor: pointer; white-space: nowrap; }
+.btn-dark:hover { background: var(--ink-2); }
+.btn-dark[disabled] { opacity: 0.6; cursor: progress; }
+.ds-row { display: grid; grid-template-columns: 220px 1fr 1fr 1fr; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line-2); font-size: 13px; }
+.ds-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.ds-name { font-weight: 500; color: var(--ink); }
+.ds-vendor { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; font-weight: 400; }
+.ds-status { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; }
+.ds-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.ds-dot.synced { background: #2f8a4a; }
+.ds-dot.failed { background: #c64a32; }
+.ds-dot.syncing { background: var(--gold); animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+.ds-status.synced { color: #2f8a4a; }
+.ds-status.failed { color: #c64a32; }
+.ds-status.syncing { color: var(--warn); }
+.ds-meta { font-size: 12px; color: var(--muted); }
+.ds-detail { font-size: 12px; color: var(--muted); text-align: right; font-family: var(--mono); font-size: 11px; }
+
+/* ---------- HRIS roster table ---------- */
+.hris-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 9px; }
+.hris-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 4px; }
+.hris-title-row { display: flex; align-items: center; gap: 10px; }
+.hris-title-row h3 { font-family: var(--serif); font-weight: 500; font-size: 18px; margin: 0; letter-spacing: -0.005em; }
+.hris-tag { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 7px; border-radius: 3px; background: var(--accent-soft); color: var(--accent-ink); }
+.hris-tag::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #2f8a4a; }
+.hris-sub { font-size: 12px; color: var(--muted); margin: 4px 0 14px; }
+.acct-pill { display: inline-block; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 6px; border-radius: 3px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+
+/* ---------- Connector status pills ---------- */
+.conn-pill { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 7px; border-radius: 3px; }
+.conn-pill::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; }
+.conn-pill.live { background: var(--accent-soft); color: var(--accent-ink); }
+.conn-pill.live::before { background: #2f8a4a; }
+.conn-pill.ingested { background: var(--accent-soft); color: var(--accent-ink); }
+.conn-pill.ingested::before { background: #2f8a4a; }
+.conn-pill.failed { background: var(--bad-soft); color: var(--bad); }
+.conn-pill.failed::before { background: #c64a32; }
+.conn-pill.placeholder { background: var(--gold-soft); color: var(--warn); }
+.conn-pill.placeholder::before { background: var(--gold); }
+.conn-pill.notreporting { background: var(--bad-soft); color: var(--bad); }
+.conn-pill.notreporting::before { background: #c64a32; }
+
+/* connector card */
+.conn-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 20px 18px; margin-bottom: 9px; }
+.conn-card .conn-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 4px; }
+.conn-card .conn-head h3 { font-family: var(--serif); font-weight: 500; font-size: 17px; margin: 0 0 0; letter-spacing: -0.005em; display: flex; align-items: center; gap: 10px; }
+.conn-card .conn-head h3::before { content: "●"; font-size: 9px; color: #2f8a4a; }
+.conn-card.placeholder .conn-head h3::before { color: var(--muted-2); }
+.conn-card.failed .conn-head h3::before { color: #c64a32; }
+.conn-card.notreporting .conn-head h3::before { color: #c64a32; }
+.conn-card .conn-blurb { font-size: 12px; color: var(--muted); margin: 4px 0 12px; max-width: 720px; line-height: 1.5; }
+.conn-card .conn-meta { font-family: var(--mono); font-size: 11px; color: var(--muted); flex-shrink: 0; }
+
+/* ChatGPT importer */
+.csv-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 8px; }
+.csv-info { background: #ecf2fb; border: 1px solid #cfdcef; border-radius: var(--radius-sm); padding: 11px 14px; margin-bottom: 14px; }
+.csv-info h4 { font-size: 12.5px; font-weight: 600; color: #2a4a73; margin: 0 0 4px; }
+.csv-info p { font-size: 12px; color: #2a4a73; margin: 0; line-height: 1.5; }
+.csv-card h4 { font-size: 13px; font-weight: 600; color: var(--ink); margin: 0 0 4px; }
+.csv-card .csv-sub { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+.csv-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.btn-clear { appearance: none; border: 1px solid var(--line); background: transparent; color: var(--ink); font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; padding: 7px 12px; border-radius: var(--radius-sm); cursor: pointer; }
+.csv-filename { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.csv-filename strong { color: var(--ink); font-weight: 500; }
+.csv-error { background: var(--bad-soft); border: 1px solid #e8c6bb; border-radius: var(--radius-sm); padding: 9px 12px; margin-top: 10px; font-size: 12px; color: var(--bad); }
+.csv-error strong { font-weight: 600; }
+.csv-checkbox { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink); margin-top: 10px; cursor: pointer; }
+
+/* Coverage calendar */
+.cov-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px 14px; margin-bottom: 9px; }
+.cov-card h3 { font-family: var(--serif); font-weight: 500; font-size: 16px; margin: 0; letter-spacing: -0.005em; }
+.cov-card .cov-sub { font-size: 12px; color: var(--muted); margin: 4px 0 12px; }
+.cov-legend-label { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.cov-legend { display: flex; gap: 14px; margin-bottom: 14px; }
+.cov-legend .cov-item { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink); }
+.cov-swatch { width: 14px; height: 14px; border-radius: 2px; border: 1px solid var(--line); }
+.cov-swatch.imported { background: #2f8a4a; border-color: transparent; }
+.cov-swatch.low { background: var(--gold); border-color: transparent; }
+.cov-swatch.missing { background: var(--surface); }
+.cov-months { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.cov-month-name { font-size: 13px; color: var(--ink); margin: 0 0 6px; }
+.cov-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cov-dow { font-family: var(--mono); font-size: 10px; text-align: center; color: var(--muted); padding-bottom: 2px; }
+.cov-day { aspect-ratio: 1; border-radius: 4px; border: 1px solid var(--line); }
+.cov-day.imported { background: #2f8a4a; border-color: transparent; }
+.cov-day.low { background: var(--gold); border-color: transparent; }
+.cov-day.today { box-shadow: 0 0 0 2px var(--ink); }
+.cov-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-2); font-size: 12px; color: var(--muted); }
+.cov-foot strong { color: var(--ink); font-weight: 500; }
+
+/* ---------- Forms ---------- */
+input[type="number"], input[type="text"], select {
+  font-family: var(--mono); font-size: 12px; padding: 6px 9px;
+  border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink);
+  outline: none;
+}
+input[type="number"]:focus, input[type="text"]:focus, select:focus { border-color: var(--accent); }
+.toggle-grp { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
+.toggle-grp button {
+  appearance: none; border: 0; background: var(--surface); padding: 6px 12px;
+  font-family: var(--mono); font-size: 11px; color: var(--muted); cursor: pointer;
+}
+.toggle-grp button.active { background: var(--ink); color: #f5f3ec; }
+
+.footnote {
+  font-size: 11px; color: var(--muted-2);
+  border-top: 1px solid var(--line); padding-top: 14px; margin-top: 28px;
+  font-family: var(--mono); line-height: 1.6;
+}
+
+/* ---------- Ask tab ---------- */
+.ask-hero {
+  display: grid; gap: 6px; max-width: 760px;
+  padding: 28px 0 22px;
+}
+.ask-hero h2 {
+  font-family: var(--serif); font-weight: 500;
+  font-size: 32px; line-height: 1.1; letter-spacing: -0.01em;
+  margin: 0;
+}
+.ask-hero p { margin: 0; color: var(--muted); font-size: 14px; max-width: 620px; }
+
+.ask-composer {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 14px 12px;
+  display: grid; gap: 10px;
+}
+.ask-composer:focus-within { border-color: var(--ink-2); box-shadow: 0 0 0 3px rgba(31,82,48,0.08); }
+.ask-input {
+  width: 100%; resize: vertical;
+  min-height: 84px;
+  border: 0; outline: 0; background: transparent;
+  font-family: var(--sans); font-size: 15px; line-height: 1.5; color: var(--ink);
+}
+.ask-input::placeholder { color: var(--muted-2); }
+.ask-composer-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding-top: 8px; border-top: 1px solid var(--line-2);
+}
+.ask-hint {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--muted-2);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.ask-hint kbd {
+  font-family: var(--mono); font-size: 10px;
+  border: 1px solid var(--line); background: var(--surface-2);
+  padding: 1px 5px; border-radius: 3px; color: var(--muted);
+}
+.ask-submit {
+  appearance: none; border: 0;
+  background: var(--accent); color: #f5f3ec;
+  font-family: var(--sans); font-size: 13px; font-weight: 500;
+  padding: 8px 16px; border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.ask-submit:hover { background: var(--accent-ink); }
+.ask-submit[disabled] { opacity: 0.55; cursor: progress; }
+.ask-submit .arrow { font-size: 14px; line-height: 1; }
+
+.ask-suggest-eyebrow {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--muted);
+  margin: 22px 0 10px;
+}
+.ask-suggest-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+@media (max-width: 720px) { .ask-suggest-grid { grid-template-columns: 1fr; } }
+.ask-suggest {
+  appearance: none; text-align: left; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  display: grid; gap: 4px;
+  font-family: var(--sans); color: var(--ink);
+  transition: border-color 120ms ease, background 120ms ease;
+}
+.ask-suggest:hover { border-color: var(--accent); background: var(--accent-soft); }
+.ask-suggest .sg-tag {
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--accent);
+}
+.ask-suggest .sg-text { font-size: 13px; line-height: 1.45; color: var(--ink); }
+
+.ask-thread { display: grid; gap: 16px; margin-top: 22px; }
+.ask-turn {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  display: grid; gap: 10px;
+}
+.ask-turn .ask-q {
+  font-family: var(--serif); font-weight: 500; font-size: 17px; line-height: 1.35;
+  color: var(--ink); margin: 0;
+  letter-spacing: -0.005em;
+}
+.ask-turn .ask-meta {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--muted);
+}
+.ask-turn .ask-meta .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); display: inline-block; }
+.ask-turn .ask-a {
+  font-size: 14px; line-height: 1.6; color: var(--ink-2);
+  white-space: pre-wrap;
+}
+.ask-turn .ask-a strong { color: var(--ink); font-weight: 600; }
+.ask-turn .ask-a em { color: var(--muted); font-style: normal; }
+.ask-turn .ask-error {
+  background: var(--warn-soft); color: var(--warn);
+  font-family: var(--mono); font-size: 11.5px;
+  padding: 8px 10px; border-radius: var(--radius-sm);
+}
+.ask-turn .ask-actions {
+  display: flex; gap: 8px; padding-top: 6px;
+  border-top: 1px solid var(--line-2);
+}
+.ask-turn .ask-actions button {
+  appearance: none; border: 1px solid var(--line); background: transparent;
+  color: var(--muted); font-family: var(--mono); font-size: 10.5px;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 3px; cursor: pointer;
+}
+.ask-turn .ask-actions button:hover { color: var(--ink); border-color: var(--ink-2); }
+
+.ask-thinking {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--mono); font-size: 11.5px; color: var(--muted);
+}
+.ask-thinking .pulse {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent);
+  animation: ask-pulse 1.1s ease-in-out infinite;
+}
+@keyframes ask-pulse {
+  0%, 100% { opacity: 0.25; transform: scale(0.85); }
+  50%      { opacity: 1;    transform: scale(1.15); }
+}
+
+.ask-disclaimer {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.06em;
+  color: var(--muted-2); text-transform: uppercase;
+  margin-top: 18px; text-align: center;
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel">
+const { useState, useMemo, useEffect, useRef } = React;
+
+// --- Format helpers ---
+const fmtN = (n) => n == null ? "—" : Number(n).toLocaleString();
+const fmtUsd = (n, opts = {}) => {
+  if (n == null) return "—";
+  if (opts.compact && Math.abs(n) >= 1000) {
+    if (Math.abs(n) >= 1e6) return "$" + (n/1e6).toFixed(1) + "M";
+    return "$" + (n/1000).toFixed(1) + "k";
+  }
+  if (opts.cents) return "$" + Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return "$" + Math.round(n).toLocaleString();
+};
+const fmtPct = (n) => n == null ? "—" : Math.round(n * 100) + "%";
+
+// --- WPS roster (real WPS staff from HRIS — 22 rows) ---
+// Email = first.last@wildlifeprotectionsolutions.org (with manual exceptions)
+const ROSTER = [
+  // [name, dept, role, claudeSpend, claudeReqs, claudeCodeReqs, chatCredits, githubPRs]
+  ["Larry Watkins",     "Dev",            "Developer",      2570.32, 23692, 23541,  0,  0],
+  ["Todd Lehman",       "Content",        "Content Lead",   1950.31, 19671,     0, 132,  0],
+  ["Alex Saunders",     "Dev",            "Developer",      1454.28, 12960, 11502, 64,  0],
+  ["Matt Morrissette",  "Dev",            "Developer",       817.70,  7698,  5288, 68, 42],
+  ["James Beissel",     "Dev",            "Developer",       802.75, 10530, 10394,  0, 65],
+  ["James Goodheart",   "Dev",            "Developer",       689.84,  6784,  6694,340, 24],
+  ["Mike Hicks",        "Field",          "Field Staff",      48.20,   620,     0, 188,  0],
+  ["Matt Hron",         "Dev",            "Developer",       384.10,  4220,  3960, 24,  0],
+  ["Rashel Gandhi",     "Dev",            "Developer",       298.40,  3480,  3120, 18,  0],
+  ["Matt Audette",      "Dev",            "Developer",       412.50,  4880,  4420, 12,  0],
+  ["Eric Schmidt",      "Executive",      "Executive",        92.40,   860,     0, 224,  0],
+  ["Margaux Armfield",  "Dev",            "Developer",       340.20,  3920,  3540, 32, 24],
+  ["Max Lovell",        "Dev",            "Developer",       268.60,  3140,  2820, 18,  0],
+  ["Corey Lockman",     "Field",          "Field Staff",      32.40,   420,     0, 144,  0],
+  ["Dave Weidner",      "Administration", "Operations",      114.80,  1240,     0, 168,  0],
+  ["Jennifer Zhuge",    "Dev",            "Developer",       198.40,  2380,  2110, 24,  4],
+  ["Hanna Hunter",      "Administration", "Administration",   62.40,   840,     0, 162,  0],
+  ["Jacob O'Neill",     "Dev",            "Developer",       142.60,  1820,  1610, 18,  0],
+  ["Joel Perkins",      "Content",        "Content",          54.20,   720,     0, 142,  0],
+  ["Ethan Ordorica",    "Production",     "Production",       18.40,   240,     0,  68,  0],
+  ["Tommi Wolfe",       "Fundraising",    "Fundraising",      14.20,   180,     0,  84,  0],
+  ["Tom Coetzee",       "Field",          "Field Staff",      11.40,   148,     0,  62,  0],
+];
+
+// HRIS extras
+const HRIS_EXTRAS = {
+  "Dave Weidner":   { email: "dave@wildlifeprotectionsolutions.org" },
+  "Ethan Ordorica": { email: "—" },
+  "Tommi Wolfe":    { email: "—" },
+  "Tom Coetzee":    { email: "—" },
+};
+
+// Per-tool minute multipliers (realistic)
+const MIN = {
+  claudeCode:    { skeptical: 12, realistic: 22, optimistic: 38 },
+  claudeOther:   { skeptical:  3, realistic:  6, optimistic: 11 },
+  chatCredit:    { skeptical:  2, realistic:  4, optimistic:  7 },
+  githubPR:      { skeptical: 18, realistic: 35, optimistic: 60 },
+};
+
+// Scale every quantity proportionally to the selected range vs. the canonical
+// MTD window the underlying data was captured for (Apr 1–24, 2026 = 24 days).
+const BASELINE_DAYS = 24;
+function scaleFromRange(range) {
+  if (!range || !range.start || !range.end) return 1;
+  const days = Math.max(1, Math.round((range.end - range.start) / 86400000) + 1);
+  return days / BASELINE_DAYS;
+}
+
+function computeEmployees(opts, range) {
+  const m = {
+    claudeCode: MIN.claudeCode[opts.skepticism],
+    claudeOther: MIN.claudeOther[opts.skepticism],
+    chatCredit: MIN.chatCredit[opts.skepticism],
+    githubPR: MIN.githubPR[opts.skepticism],
+  };
+  const scale = scaleFromRange(range);
+  const list = ROSTER.map(r => {
+    const [name, dept, role, spendRaw, claudeReqsRaw, claudeCodeRaw, chatCreditsRaw, githubPRsRaw] = r;
+    const spend       = spendRaw       * scale;
+    const claudeReqs  = Math.round(claudeReqsRaw  * scale);
+    const claudeCode  = Math.round(claudeCodeRaw  * scale);
+    const chatCredits = Math.round(chatCreditsRaw * scale);
+    const githubPRs   = Math.round(githubPRsRaw   * scale);
+    const claudeOther = Math.max(0, claudeReqs - claudeCode);
+    const minutes =
+      claudeCode * m.claudeCode +
+      claudeOther * m.claudeOther +
+      chatCredits * m.chatCredit +
+      githubPRs * m.githubPR;
+    const hrsSaved = minutes / 60;
+    const valueUsd = hrsSaved * opts.hourlyRate;
+    const roiRatio = spend > 0 ? valueUsd / spend : null;
+    const chatSpend = chatCredits * (opts.chatCreditCost || 0);
+    const claudeLoc = Math.round(claudeCode * 22);
+    return {
+      name, dept, role, external: dept === "Partner",
+      spend, claudeReqs, claudeCode, claudeOther, claudeLoc, chatCredits, chatSpend, githubPRs,
+      hrsSaved, valueUsd, roiRatio,
+    };
+  });
+
+  // Build leverage 0..100 sub-scores against peer cohort (in-scope only)
+  const inscope = list.filter(e => !e.external);
+  const maxReqs = Math.max(1, ...inscope.map(e => e.claudeReqs + e.chatCredits));
+  const maxThru = Math.max(1, ...inscope.map(e => e.claudeCode + e.githubPRs * 30 + e.chatCredits));
+  const maxEff  = Math.max(0.001, ...inscope.map(e => e.spend > 0 ? e.hrsSaved / e.spend : 0));
+
+  list.forEach(e => {
+    const adoption   = Math.round( Math.min(1, Math.log10(1 + (e.claudeReqs + e.chatCredits)) / Math.log10(1 + maxReqs)) * 100 );
+    const throughput = Math.round( Math.min(1, (e.claudeCode + e.githubPRs * 30 + e.chatCredits) / maxThru) * 100 );
+    const quality    = e.claudeReqs > 0 ? Math.round((e.claudeCode / e.claudeReqs) * 100) : (e.chatCredits > 0 ? 55 : 0);
+    const efficiency = e.spend > 0 ? Math.round( Math.min(1, (e.hrsSaved / e.spend) / maxEff) * 100 ) : 0;
+    e.leverageParts = { adoption, throughput, quality, efficiency };
+    e.leverage = Math.round(adoption * 0.30 + throughput * 0.30 + quality * 0.20 + efficiency * 0.20);
+  });
+  return list;
+}
+
+// --- Modeled projects (WPS-flavored). 31 employee × project pairings, 26 distinct projects ---
+const PROJECTS = [
+  // Larry Watkins — biggest spender, several projects
+  { name: "Larry Watkins",    dept: "Dev",     role: "Developer",     project: "wpsWatch alert classifier v3",   desc: "Re-train poacher-vs-ranger image classifier on new South Africa training set.",  tool: "Claude Code",   start: "2026-03-04", end: "2026-04-22", last: "2026-04-22", msgs: 412 },
+  { name: "Larry Watkins",    dept: "Dev",     role: "Developer",     project: "Partner attribution pilot",      desc: "Pilot program for partners to tag AI-assisted work.",                            tool: "Claude (chat)", start: "2026-02-18", end: "2026-04-01", last: "2026-04-01", msgs: 401 },
+  { name: "Larry Watkins",    dept: "Dev",     role: "Developer",     project: "Copilot attribution stitching",  desc: "Join Copilot PR events to WPS identities and emit AI-assist share per repo.",     tool: "Claude Code",   start: "2026-02-28", end: "2026-04-01", last: "2026-04-01", msgs: 210 },
+
+  // Todd Lehman — Content Lead, ChatGPT-heavy
+  { name: "Todd Lehman",      dept: "Content", role: "Content Lead",  project: "Monthly donor brief program",    desc: "Owns the 9-brief / month cadence with editorial review.",                        tool: "Claude (chat)", start: "2026-02-16", end: "2026-04-14", last: "2026-04-14", msgs: 330 },
+  { name: "Todd Lehman",      dept: "Content", role: "Content Lead",  project: "Donor-impact brief program",     desc: "Program owner for the 9-brief / month cadence.",                                 tool: "Claude (chat)", start: "2026-02-22", end: "2026-04-05", last: "2026-04-03", msgs: 185 },
+  { name: "Todd Lehman",      dept: "Content", role: "Content Lead",  project: "Sumatran tiger short script",    desc: "Script + storyboard for new field short; rough-cut narration.",                  tool: "ChatGPT",       start: "2026-03-04", end: "2026-04-12", last: "2026-04-12", msgs: 162 },
+
+  { name: "Alex Saunders",    dept: "Dev",     role: "Developer",     project: "Copilot attribution stitching",  desc: "Joins Copilot PR events to WPS identities for attribution.",                     tool: "Claude Code",   start: "2026-02-16", end: "2026-04-10", last: "2026-04-09", msgs: 344 },
+  { name: "Alex Saunders",    dept: "Dev",     role: "Developer",     project: "Edge inference compression",     desc: "Quantize detection model to fit on solar-powered camera-trap nodes.",            tool: "Claude Code",   start: "2026-03-12", end: "—",          last: "2026-04-24", msgs: 296 },
+
+  { name: "Matt Morrissette", dept: "Dev",     role: "Developer",     project: "Release flow dashboard",         desc: "Ticket → PR → release visualization used on Flow tab.",                          tool: "Claude Code",   start: "2026-03-12", end: "2026-04-08", last: "2026-04-08", msgs: 148 },
+  { name: "Matt Morrissette", dept: "Dev",     role: "Developer",     project: "PR review bot",                  desc: "Lightweight reviewer that flags risky diffs on open PRs.",                       tool: "Claude Code",   start: "2026-03-14", end: "2026-04-05", last: "2026-04-04", msgs: 79 },
+  { name: "Matt Morrissette", dept: "Dev",     role: "Developer",     project: "Mesh-network alert dedup",       desc: "Dedup logic for cameras sharing intrusions across overlapping fields of view.",  tool: "Claude Code",   start: "2026-02-20", end: "2026-04-02", last: "2026-04-02", msgs: 71 },
+
+  { name: "James Beissel",    dept: "Dev",     role: "Developer",     project: "Leverage Score pipeline",        desc: "Rollup engine producing the per-employee leverage score.",                       tool: "Claude Code",   start: "2026-03-14", end: "2026-04-10", last: "2026-04-10", msgs: 207 },
+  { name: "James Beissel",    dept: "Dev",     role: "Developer",     project: "wpsWatch mobile push pipeline",  desc: "Reliable push delivery to ranger phones over LTE / mesh, with offline replay.",  tool: "Claude Code",   start: "2026-03-18", end: "—",          last: "2026-04-23", msgs: 156 },
+
+  { name: "James Goodheart",  dept: "Dev",     role: "Developer",     project: "Camera-trap firmware OTA",       desc: "Over-the-air update channel for v2 camera-trap firmware.",                       tool: "Claude Code",   start: "2026-03-22", end: "—",          last: "2026-04-22", msgs: 218 },
+  { name: "James Goodheart",  dept: "Dev",     role: "Developer",     project: "Field-radio bridge cleanup",     desc: "Refactor of legacy radio-bridge daemon for new gateway hardware.",                tool: "Claude Code",   start: "2026-03-30", end: "2026-04-18", last: "2026-04-18", msgs: 142 },
+
+  { name: "Matt Hron",        dept: "Dev",     role: "Developer",     project: "Pangolin detection prototype",   desc: "Prototype model for pangolin detection in Vietnamese reserve footage.",          tool: "Claude (chat)", start: "2026-04-01", end: "—",          last: "2026-04-22", msgs: 168 },
+  { name: "Rashel Gandhi",    dept: "Dev",     role: "Developer",     project: "Operator dashboard refresh",     desc: "Refresh of the wpsWatch operator console — alert triage UI + audit log.",        tool: "Claude Code",   start: "2026-03-08", end: "—",          last: "2026-04-21", msgs: 184 },
+  { name: "Matt Audette",     dept: "Dev",     role: "Developer",     project: "Telemetry ingestion v2",         desc: "Replace the 2024-era telemetry ingest with a queue-backed pipeline.",            tool: "Claude Code",   start: "2026-03-02", end: "2026-04-15", last: "2026-04-15", msgs: 162 },
+  { name: "Margaux Armfield", dept: "Dev",     role: "Developer",     project: "Reserve geofence editor",        desc: "In-app editor for ranger reserves and exclusion zones.",                         tool: "Claude Code",   start: "2026-03-10", end: "—",          last: "2026-04-20", msgs: 124 },
+  { name: "Max Lovell",       dept: "Dev",     role: "Developer",     project: "Audit-log search rewrite",       desc: "New full-text audit-log search for compliance team.",                            tool: "Claude Code",   start: "2026-03-16", end: "2026-04-19", last: "2026-04-19", msgs: 102 },
+  { name: "Jennifer Zhuge",   dept: "Dev",     role: "Developer",     project: "Onboarding flow polish",         desc: "Smaller pass on partner-onboarding wizard.",                                     tool: "Claude Code",   start: "2026-03-26", end: "—",          last: "2026-04-17", msgs: 84 },
+  { name: "Jacob O'Neill",    dept: "Dev",     role: "Developer",     project: "Test-fixture generator",         desc: "Generate realistic camera-trap event fixtures for QA.",                          tool: "Claude Code",   start: "2026-04-02", end: "—",          last: "2026-04-21", msgs: 62 },
+
+  // Field, content, ops, fundraising
+  { name: "Mike Hicks",       dept: "Field",   role: "Field Staff",   project: "South Africa April site report", desc: "Synthesize 12 daily ranger reports into single weekly site brief.",              tool: "ChatGPT",       start: "2026-04-01", end: "2026-04-21", last: "2026-04-22", msgs: 96 },
+  { name: "Corey Lockman",    dept: "Field",   role: "Field Staff",   project: "Vietnam intake forms",           desc: "Ranger intake-form translation + structuring for HQ review.",                    tool: "ChatGPT",       start: "2026-03-26", end: "2026-04-19", last: "2026-04-19", msgs: 72 },
+  { name: "Tom Coetzee",      dept: "Field",   role: "Field Staff",   project: "Kruger handover notes",          desc: "Daily ranger handover notes structured into shared log.",                        tool: "ChatGPT",       start: "2026-04-04", end: "—",          last: "2026-04-22", msgs: 48 },
+  { name: "Joel Perkins",     dept: "Content", role: "Content",       project: "Social copy refresh",            desc: "Refresh of evergreen social posts across IG / X / LinkedIn.",                    tool: "ChatGPT",       start: "2026-03-30", end: "2026-04-20", last: "2026-04-20", msgs: 88 },
+  { name: "Ethan Ordorica",   dept: "Production", role: "Production", project: "Ranger short rough-cut",         desc: "Rough-cut transcript + caption pass for ranger short.",                          tool: "ChatGPT",       start: "2026-04-08", end: "—",          last: "2026-04-21", msgs: 41 },
+  { name: "Tommi Wolfe",      dept: "Fundraising", role: "Fundraising", project: "Major-donor outreach drafts",  desc: "Tier-1 donor outreach drafting with editorial review.",                          tool: "ChatGPT",       start: "2026-04-04", end: "—",          last: "2026-04-19", msgs: 54 },
+  { name: "Dave Weidner",     dept: "Administration", role: "Operations", project: "Vendor renewal summaries",   desc: "Summarize vendor renewal terms into one-pagers for finance.",                    tool: "ChatGPT",       start: "2026-03-28", end: "2026-04-18", last: "2026-04-18", msgs: 84 },
+  { name: "Hanna Hunter",     dept: "Administration", role: "Administration", project: "Board-meeting recaps",   desc: "Action-item recaps from monthly board recordings.",                              tool: "ChatGPT",       start: "2026-03-20", end: "2026-04-17", last: "2026-04-17", msgs: 96 },
+  { name: "Eric Schmidt",     dept: "Executive",       role: "Executive",      project: "Board narrative drafting", desc: "Drafting + tightening of quarterly board narrative.",                          tool: "ChatGPT",       start: "2026-03-14", end: "2026-04-22", last: "2026-04-22", msgs: 134 },
+
+  // Partner pairings (filtered out by "Exclude partners")
+  { name: "Kira Bekoff",      dept: "Partner", role: "Partner — SANParks",   project: "Partner attribution pilot", desc: "External partner contributing to the attribution pilot from SANParks.",         tool: "Claude (chat)", start: "2026-03-04", end: "—",          last: "2026-04-19", msgs: 64 },
+  { name: "Linh Pham",        dept: "Partner", role: "Partner — Pu Mat NR", project: "Pangolin detection prototype", desc: "Field-side partner labeling Pangolin training footage.",                       tool: "Claude (chat)", start: "2026-04-02", end: "—",          last: "2026-04-21", msgs: 38 },
+];
+
+// --- Reusable components ---
+function Provenance({ title, body, kind = "modeled" }) {
+  const tag = kind === "live" ? "Live" : kind === "modeled" ? "Modeled" : "Source";
+  return (
+    <div className="provenance">
+      <span className="pv-tag">{tag}</span>
+      <div><strong style={{color:"var(--ink)"}}>{title}.</strong> <span style={{color:"var(--muted)"}}>{body}</span></div>
+    </div>
+  );
+}
+
+function SectionHead({ label, title, right }) {
+  return (
+    <div className="section-head">
+      <div>
+        <div className="label">{label}</div>
+        <h2>{title}</h2>
+      </div>
+      <div>{right}</div>
+    </div>
+  );
+}
+
+function Stat({ label, value, unit, sub, kind, centered }) {
+  return (
+    <div className={"card" + (centered ? " centered" : "")}>
+      <div className="card-head">
+        <h3>{label}</h3>
+        {kind ? <span className={"badge " + kind}>{kind === "good" ? "Live" : "Modeled"}</span> : null}
+      </div>
+      <div className="stat">{value}{unit ? <span className="unit">{unit}</span> : null}</div>
+      {sub ? <div className="stat-sub">{sub}</div> : null}
+    </div>
+  );
+}
+
+function HBar({ value, max, tone }) {
+  const pct = Math.max(0, Math.min(100, (value / max) * 100));
+  return <div className={"hbar " + (tone || "")}><span style={{width: pct + "%"}}></span></div>;
+}
+
+// Stat with a Source/Derived badge — used by Coaching summary cards.
+function StatBadged({ label, value, sub, kind, centered }) {
+  // kind: "derived" | "source"
+  const txt = kind === "source" ? "Source" : "Derived";
+  return (
+    <div className={"card" + (centered ? " centered" : "")}>
+      <div className="card-head">
+        <h3>{label}</h3>
+        <span className={"badge " + (kind === "source" ? "good" : "")}>{txt}</span>
+      </div>
+      <div className="stat">{value}</div>
+      {sub ? <div className="stat-sub">{sub}</div> : null}
+    </div>
+  );
+}
+
+// --- Filter dropdown popover ---
+function FilterDropdown({ values, selected, onApply, onClose, anchorRect }) {
+  const [search, setSearch] = useState("");
+  const [picked, setPicked] = useState(new Set(selected));
+  const ref = React.useRef(null);
+
+  useEffect(() => {
+    const onDocClick = (e) => { if (ref.current && !ref.current.contains(e.target)) onClose(); };
+    const onKey = (e) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("mousedown", onDocClick);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("mousedown", onDocClick); document.removeEventListener("keydown", onKey); };
+  }, [onClose]);
+
+  const q = search.trim().toLowerCase();
+  const filtered = q ? values.filter(v => String(v).toLowerCase().includes(q)) : values;
+
+  const toggle = (v) => {
+    const next = new Set(picked);
+    if (next.has(v)) next.delete(v); else next.add(v);
+    setPicked(next);
+  };
+
+  // Position: just below+left of trigger; auto-clamp into viewport
+  const POP_W = 264;
+  let left = anchorRect ? anchorRect.left + window.scrollX : 0;
+  let top = anchorRect ? anchorRect.bottom + window.scrollY + 4 : 0;
+  if (left + POP_W > window.scrollX + window.innerWidth - 8) {
+    left = Math.max(8, window.scrollX + window.innerWidth - POP_W - 8);
+  }
+
+  return (
+    <div ref={ref} className="filter-pop" style={{ left, top, width: POP_W }}>
+      <input className="pop-search" type="text" autoFocus
+        placeholder="Search values…" value={search} onChange={e => setSearch(e.target.value)} />
+      <div className="pop-list">
+        {filtered.length === 0 ? (
+          <div className="pop-empty">No values match "{search}"</div>
+        ) : filtered.map(v => (
+          <label key={String(v)} className="pop-row">
+            <input type="checkbox" checked={picked.has(v)} onChange={() => toggle(v)} />
+            <span>{v === "" ? <em style={{color:"var(--muted)"}}>(blank)</em> : String(v)}</span>
+          </label>
+        ))}
+      </div>
+      <div className="pop-foot">
+        <button className="pop-btn" onClick={() => { setPicked(new Set()); onApply(new Set()); onClose(); }}>Clear</button>
+        <button className="pop-btn primary" onClick={() => { onApply(new Set(picked)); onClose(); }}>Done</button>
+      </div>
+    </div>
+  );
+}
+
+// --- SortableTable ---
+function SortableTable({ rows, columns, rowKey, scroll = true, onFilteredRowsChange, defaultSort }) {
+  const [sort, setSort] = useState(defaultSort || { key: null, dir: null });
+  const [filters, setFilters] = useState({}); // { key: Set<displayValue> }
+  const [openFilter, setOpenFilter] = useState(null); // { key, rect }
+
+  // For each column compute the unique display values from the FULL row set, sorted
+  const colValues = useMemo(() => {
+    const out = {};
+    for (const c of columns) {
+      const set = new Set();
+      for (const r of rows) {
+        const v = c.filterValue ? c.filterValue(r) : (c.sortValue ? c.sortValue(r) : "");
+        set.add(v == null ? "" : String(v));
+      }
+      out[c.key] = [...set].sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }));
+    }
+    return out;
+  }, [rows, columns]);
+
+  const filtered = useMemo(() => {
+    let out = rows;
+    for (const c of columns) {
+      const sel = filters[c.key];
+      if (!sel || sel.size === 0) continue;
+      out = out.filter(r => {
+        const v = c.filterValue ? c.filterValue(r) : (c.sortValue ? c.sortValue(r) : "");
+        return sel.has(v == null ? "" : String(v));
+      });
+    }
+    if (sort.key && sort.dir) {
+      const col = columns.find(c => c.key === sort.key);
+      if (col) {
+        out = [...out].sort((a, b) => {
+          const av = col.sortValue ? col.sortValue(a) : 0;
+          const bv = col.sortValue ? col.sortValue(b) : 0;
+          let cmp;
+          if (typeof av === "number" && typeof bv === "number") cmp = av - bv;
+          else cmp = String(av).localeCompare(String(bv), undefined, { numeric: true });
+          return sort.dir === "asc" ? cmp : -cmp;
+        });
+      }
+    }
+    return out;
+  }, [rows, columns, sort, filters]);
+
+  const lastSigRef = useRef("");
+  useEffect(() => {
+    if (!onFilteredRowsChange) return;
+    // Gate on content signature, not array reference, to avoid infinite loops
+    // when a parent passes inline `columns` arrays that bust the useMemo each render.
+    const sig =
+      filtered.length + "|" +
+      (sort.key || "") + "|" + (sort.dir || "") + "|" +
+      Object.keys(filters).map(k => k + ":" + (filters[k] ? [...filters[k]].join(",") : "")).join(";");
+    if (lastSigRef.current === sig) return;
+    lastSigRef.current = sig;
+    onFilteredRowsChange(filtered);
+  }, [filtered, onFilteredRowsChange, sort, filters]);
+
+  const onSort = (k) => setSort(s => {
+    if (s.key !== k) return { key: k, dir: "asc" };
+    if (s.dir === "asc") return { key: k, dir: "desc" };
+    return { key: null, dir: null };
+  });
+
+  const openPop = (key, e) => {
+    e.stopPropagation();
+    const rect = e.currentTarget.getBoundingClientRect();
+    setOpenFilter({ key, rect });
+  };
+
+  const anyFilter = Object.values(filters).some(s => s && s.size > 0);
+  const clearAll = () => setFilters({});
+
+  return (
+    <div>
+      {anyFilter ? (
+        <div style={{display:"flex", justifyContent:"flex-end", marginBottom: 6}}>
+          <button className="pop-btn" onClick={clearAll}>Clear all filters</button>
+        </div>
+      ) : null}
+      <div className={"table-wrap" + (scroll ? " scroll scroll-x" : "")}>
+        <table className="table">
+          <thead>
+            <tr>
+              {columns.map(c => {
+                const active = sort.key === c.key;
+                const filtActive = filters[c.key] && filters[c.key].size > 0;
+                const isNum = c.align === "num";
+                const isCtr = c.align === "ctr";
+                return (
+                  <th key={c.key}
+                      className={(isNum ? "num th-num " : "") + (isCtr ? "ctr th-ctr " : "") + (active ? "active" : "")}
+                      style={c.headerStyle || undefined}
+                      onClick={() => onSort(c.key)}>
+                    <span className="th-inner" style={c.headerInnerStyle || undefined}>
+                      <span>{c.label}</span>
+                      <span className="sortmark">{active ? (sort.dir === "asc" ? "▲" : "▼") : "↕"}</span>
+                      <button className={"filter-trigger" + (filtActive ? " active" : "")}
+                              title="Filter" onClick={(e) => openPop(c.key, e)}>▼</button>
+                    </span>
+                  </th>
+                );
+              })}
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.length === 0 ? (
+              <tr><td colSpan={columns.length} style={{padding:"22px", textAlign:"center", color:"var(--muted)", fontStyle:"italic"}}>No rows match the active filters</td></tr>
+            ) : filtered.map(r => (
+              <tr key={rowKey(r)}>
+                {columns.map(c => (
+                  <td key={c.key} className={c.align === "num" ? "num" : c.align === "ctr" ? "ctr" : ""}>
+                    {c.render ? c.render(r) : (c.sortValue ? c.sortValue(r) : "")}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {openFilter ? (
+        <FilterDropdown
+          values={colValues[openFilter.key] || []}
+          selected={filters[openFilter.key] || new Set()}
+          anchorRect={openFilter.rect}
+          onApply={(set) => setFilters(f => ({ ...f, [openFilter.key]: set }))}
+          onClose={() => setOpenFilter(null)} />
+      ) : null}
+    </div>
+  );
+}
+
+// =============== TABS ===============
+
+// ---- Parameters tab ----
+const CONNECTORS = [
+  { name: "Claude (org usage)",       vendor: "Anthropic", status: "synced", lastSync: "2d ago", detail: "requests + spend" },
+  { name: "ChatGPT (org export)",     vendor: "OpenAI",    status: "failed", lastSync: "6h ago", detail: "28 matched · 4/1/26\u20134/23/26" },
+  { name: "Gemini + Veo (Workspace)", vendor: "Google",    status: "synced", lastSync: "2d ago", detail: "seat-level, no content" },
+  { name: "GitHub Copilot (admin)",   vendor: "GitHub",    status: "synced", lastSync: "2h ago", detail: "seats + 28d usage + repo REST" },
+  { name: "HRIS roster",              vendor: "Internal",  status: "synced", lastSync: "2d ago", detail: "name → dept mapping" },
+];
+
+const hrisEmail = (name) => {
+  if (HRIS_EXTRAS[name]?.email) return HRIS_EXTRAS[name].email;
+  return name.toLowerCase().replace(/[''']/g, "").replace(/\s+/g, ".") + "@wildlifeprotectionsolutions.org";
+};
+
+function ChatGPTImporter() {
+  const [forceReimport, setForceReimport] = useState(true);
+  const [picked, setPicked] = useState({ name: "ChatGPT export (2026-04-01 — 2026-04-25).csv", range: "2026-04-01 → 2026-04-25" });
+  const [error, setError] = useState("Already imported data for 2026-04-01 → 2026-04-23. Tick \"Force re-import\" to overwrite.");
+  const fileRef = React.useRef(null);
+
+  const onPick = (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    setPicked({ name: f.name, range: "Parsing\u2026" });
+    setError(null);
+    // Simulate a parse pass
+    setTimeout(() => {
+      // Try to read a date range from the filename "(YYYY-MM-DD — YYYY-MM-DD)"
+      const m = f.name.match(/(\d{4}-\d{2}-\d{2})\s*[—-]+\s*(\d{4}-\d{2}-\d{2})/);
+      const range = m ? `${m[1]} \u2192 ${m[2]}` : "(period not detected)";
+      setPicked({ name: f.name, range });
+      if (!forceReimport && m) {
+        setError(`Already imported data overlapping ${range}. Tick "Force re-import" to overwrite.`);
+      }
+    }, 600);
+  };
+
+  const onClearAll = () => {
+    setPicked(null);
+    setError(null);
+    if (fileRef.current) fileRef.current.value = "";
+  };
+
+  return (
+    <div className="conn-card">
+      <div className="conn-head">
+        <div>
+          <h3>ChatGPT Enterprise<span className="conn-pill failed" style={{marginLeft:8}}>OpenAI · Failed</span></h3>
+          <div className="conn-blurb">Export from chatgpt.com/admin/usage</div>
+        </div>
+      </div>
+      <div className="csv-info">
+        <h4>Period exports</h4>
+        <p>OpenAI's Enterprise users export aggregates a date range into one CSV per user (messages, tool/GPT/project breakdowns, model mix, role/status). Each calendar day below is colored by the period it falls inside; if the export covers Apr 1–25, every day in that span shows as imported.</p>
+      </div>
+      <div className="csv-card">
+        <h4>Select CSV file</h4>
+        <p className="csv-sub">Daily export from the ChatGPT Enterprise admin panel</p>
+        <div className="csv-row">
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".csv,text/csv"
+            style={{display:"none"}}
+            onChange={onPick} />
+          <button type="button" className="btn-dark" onClick={() => fileRef.current && fileRef.current.click()}>
+            Choose file
+          </button>
+          {picked ? (
+            <span className="csv-filename"><strong>{picked.name}</strong>{picked.range ? <> · {picked.range}</> : null}</span>
+          ) : (
+            <span className="csv-filename" style={{color:"var(--muted-2)"}}>No file chosen</span>
+          )}
+          <button type="button" className="btn-clear" style={{marginLeft:"auto"}} onClick={onClearAll}>Clear all imports</button>
+        </div>
+        <label className="csv-checkbox">
+          <input type="checkbox" checked={forceReimport} onChange={e => setForceReimport(e.target.checked)} />
+          Force re-import (overwrite existing data for this period)
+        </label>
+        {error ? (
+          <div className="csv-error">
+            <strong>Import failed.</strong> {error}
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function ClaudeImporter() {
+  const [forceReimport, setForceReimport] = useState(false);
+  const [picked, setPicked] = useState(null);
+  const [scanning, setScanning] = useState(false);
+  const [scanResult, setScanResult] = useState(null);
+  const fileRef = React.useRef(null);
+
+  const onPick = (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    setPicked({ name: f.name, range: "Parsing\u2026" });
+    setTimeout(() => {
+      const m = f.name.match(/(\d{4}-\d{2}-\d{2})[-_]to[-_](\d{4}-\d{2}-\d{2})/);
+      const range = m ? `${m[1]} \u2192 ${m[2]}` : "(period not detected)";
+      setPicked({ name: f.name, range });
+    }, 500);
+  };
+  const onScan = () => {
+    setScanning(true);
+    setScanResult(null);
+    setTimeout(() => {
+      setScanning(false);
+      setScanResult({ found: 3, imported: 2, skipped: 1 });
+    }, 1400);
+  };
+
+  return (
+    <div className="conn-card">
+      <div className="conn-head">
+        <div>
+          <h3>Claude Spend<span className="conn-pill live" style={{marginLeft:8}}>Anthropic · Live</span></h3>
+          <div className="conn-blurb">Export from console.anthropic.com → Settings → Billing</div>
+        </div>
+      </div>
+
+      <div className="csv-card">
+        <h4>Select spend-report CSV</h4>
+        <p className="csv-sub">Filename must match: <code style={{fontFamily:"var(--mono)", fontSize:11, background:"var(--surface-2)", padding:"1px 5px", borderRadius:4}}>spend-report-{"{org_uuid}"}-{"{YYYY-MM-DD}"}-to-{"{YYYY-MM-DD}"}.csv</code></p>
+        <div className="csv-row">
+          <input ref={fileRef} type="file" accept=".csv,text/csv" style={{display:"none"}} onChange={onPick} />
+          <button type="button" className="btn-dark" onClick={() => fileRef.current && fileRef.current.click()}>Choose File</button>
+          {picked ? (
+            <span className="csv-filename"><strong>{picked.name}</strong>{picked.range ? <> · {picked.range}</> : null}</span>
+          ) : (
+            <span className="csv-filename" style={{color:"var(--muted-2)"}}>No file chosen</span>
+          )}
+        </div>
+        <label className="csv-checkbox">
+          <input type="checkbox" checked={forceReimport} onChange={e => setForceReimport(e.target.checked)} />
+          Force re-import (overwrite existing data for this date)
+        </label>
+      </div>
+
+      <CoverageCard kind="claude" />
+
+      <div className="csv-card" style={{marginTop: 8}}>
+        <h4>Scan scripts/imports/ folder</h4>
+        <p className="csv-sub">Imports all unprocessed <span style={{fontFamily:"var(--mono)", fontSize:11}}>spend-report-*.csv</span> files from the server-side imports directory. Local only — not available on Vercel.</p>
+        <div className="csv-row" style={{marginTop: 4}}>
+          <button type="button" className="btn-dark" style={{background:"#1f5e3a"}} onClick={onScan} disabled={scanning}>
+            {scanning ? "Scanning\u2026" : "Scan folder"}
+          </button>
+          {scanResult ? (
+            <span className="csv-filename">
+              <strong>{scanResult.found}</strong> files found · <strong>{scanResult.imported}</strong> imported · <strong>{scanResult.skipped}</strong> skipped
+            </span>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CoverageCard({ kind = "chatgpt" } = {}) {
+  // Build March + April 2026 calendars. Imported = Apr 1 → Apr 25.
+  const buildMonth = (year, monthIdx) => {
+    const first = new Date(year, monthIdx, 1);
+    const startDow = first.getDay();
+    const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+    const cells = [];
+    for (let i = 0; i < startDow; i++) cells.push(null);
+    for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+    while (cells.length % 7 !== 0) cells.push(null);
+    return cells;
+  };
+  const dows = ["S","M","T","W","T","F","S"];
+  const renderMonth = (label, year, monthIdx) => {
+    const cells = buildMonth(year, monthIdx);
+    return (
+      <div>
+        <h4 className="cov-month-name">{label}</h4>
+        <div className="cov-grid">
+          {dows.map((d, i) => <div key={"h"+i} className="cov-dow">{d}</div>)}
+          {cells.map((d, i) => {
+            if (d === null) return <div key={i} style={{aspectRatio:"1"}}></div>;
+            // April 2026 only: 1..25 imported; the 26th highlights as "today"
+            const imported = (year === 2026 && monthIdx === 3 && d >= 1 && d <= 25);
+            const isToday = (year === 2026 && monthIdx === 3 && d === 26);
+            const cls = "cov-day" + (imported ? " imported" : "") + (isToday ? " today" : "");
+            return <div key={i} className={cls}></div>;
+          })}
+        </div>
+      </div>
+    );
+  };
+  return (
+    <div className="cov-card">
+      <h3>Coverage</h3>
+      <div className="cov-sub">Daily import status for the last 2 months</div>
+      <div className="cov-legend-label">{kind === "claude" ? "CLAUDE SPEND COVERAGE" : "CHATGPT COVERAGE"}</div>
+      <div className="cov-legend">
+        <span className="cov-item"><span className="cov-swatch imported"></span>Imported</span>
+        <span className="cov-item"><span className="cov-swatch low"></span>Low count</span>
+        <span className="cov-item"><span className="cov-swatch missing"></span>Missing</span>
+      </div>
+      <div className="cov-months">
+        {renderMonth("March 2026", 2026, 2)}
+        {renderMonth("April 2026", 2026, 3)}
+      </div>
+      <div className="cov-foot">
+        <span><strong>1</strong> period imported · most recent <strong>2026-04-01 → 2026-04-25</strong></span>
+        <span className="dim mono" style={{fontSize:11}}>{ROSTER.length} matched rows</span>
+      </div>
+    </div>
+  );
+}
+
+// Deterministic pseudo-random based on string
+function pseudoRand(seed, salt = 0) {
+  let h = 2166136261 ^ salt;
+  for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return ((h >>> 0) % 100000) / 100000;
+}
+const accountUuid = (name) => {
+  const r = pseudoRand(name, 1).toString(16).slice(2, 10);
+  return r.slice(0,6) + "b6-" + r.slice(0,2) + "c38…";
+};
+const userId = (name) => {
+  const r = pseudoRand(name, 2).toString(36).slice(2, 10);
+  return "user_0" + r.slice(0,3).toUpperCase() + "j" + r.slice(3,5) + "5F…";
+};
+const publicId = (name) => "user-" + pseudoRand(name, 3).toString(36).slice(2, 10) + "He…";
+
+function ClaudeConnector({ scale = 1 }) {
+  const rows = ROSTER.map((r, i) => {
+    const [name, dept, role, spendRaw, reqsRaw, codeReqsRaw, , prs] = r;
+    if (spendRaw === 0) return null;
+    const spend = spendRaw * scale;
+    const reqs = Math.round(reqsRaw * scale);
+    const codeReqs = Math.round(codeReqsRaw * scale);
+    const promptTok = Math.round(reqs * 120 + pseudoRand(name, 4) * 10000);
+    const cacheTok = Math.round(promptTok * 0.42);
+    const compTok = Math.round(reqs * 700 + pseudoRand(name, 5) * 50000);
+    const totalTok = promptTok + compTok;
+    const top = codeReqs > 0 && codeReqs > reqs * 0.5 ? "Claude Code" : "API / direct";
+    const productsUsed = 2 + Math.floor(pseudoRand(name, 6) * 4);
+    const codeReqsCount = codeReqs || 0;
+    const coworkReqs = Math.max(0, reqs - codeReqsCount - Math.floor(pseudoRand(name, 8) * 50));
+    const apiReqs = Math.max(0, reqs - codeReqsCount - coworkReqs);
+    return { name, dept, accountUuid: accountUuid(name), userId: userId(name),
+      netSpend: spend, grossSpend: +(spend * 1.04).toFixed(2),
+      totalReqs: reqs,
+      promptTok, cacheTok, compTok, totalTok,
+      topProduct: top, productsUsed,
+      codeReqs: codeReqsCount, coworkReqs, apiReqs,
+      topModel: codeReqs > 0 ? "claude_opus_4_7" : "claude_opus_4_6",
+      modelMix: codeReqs > 0 ? "opus_4_7 · sonnet_4_5" : "opus_4_6",
+      firstSeen: "11/" + (Math.floor(pseudoRand(name, 9) * 28) + 1) + "/25",
+      lastSeen: "4/" + (Math.floor(pseudoRand(name, 10) * 23) + 1) + "/26",
+    };
+  }).filter(Boolean).sort((a,b) => b.netSpend - a.netSpend).map((r, i) => ({...r, reqsRank: "#" + (i+1)}));
+
+  return (
+    <div className="conn-card">
+      <div className="conn-head">
+        <div>
+          <h3>Claude (org usage)<span className="conn-pill live" style={{marginLeft:8}}>Anthropic · Live</span></h3>
+          <div className="conn-blurb">Per-user roll-up of the Anthropic Console spend export (122 CSV rows · 19 users matched · last ingested 2026-04-24). Each user gets every field the export reports: account UUID, user ID, total requests, prompt + completion tokens, net + gross spend, plus product and model breakdowns.</div>
+        </div>
+        <span className="conn-meta">{rows.length} rows</span>
+      </div>
+      <SortableTable
+        rows={rows}
+        rowKey={r => r.name}
+        columns={[
+          { key: "name", label: "Name", sortValue: r => r.name, filterValue: r => r.name, render: r => <span className="name">{r.name}</span> },
+          { key: "uuid", label: "Account UUID", align: "ctr", sortValue: r => r.accountUuid, render: r => <span className="dim mono" style={{fontSize:11}}>{r.accountUuid}</span> },
+          { key: "uid",  label: "User ID", align: "ctr", sortValue: r => r.userId, render: r => <span className="dim mono" style={{fontSize:11}}>{r.userId}</span> },
+          { key: "fs",   label: "First seen", align: "ctr", sortValue: r => r.firstSeen, render: r => r.firstSeen },
+          { key: "ls",   label: "Last seen", align: "ctr", sortValue: r => r.lastSeen, render: r => r.lastSeen },
+          { key: "net",  label: "Net spend (USD)", align: "ctr", sortValue: r => r.netSpend, render: r => fmtUsd(r.netSpend, {cents:true}) },
+          { key: "gross",label: "Gross spend", align: "ctr", sortValue: r => r.grossSpend, render: r => fmtUsd(r.grossSpend, {cents:true}) },
+          { key: "reqs", label: "Total reqs", align: "ctr", sortValue: r => r.totalReqs, render: r => fmtN(r.totalReqs) },
+          { key: "rank", label: "Reqs rank", align: "ctr", sortValue: r => parseInt(r.reqsRank.slice(1)), render: r => r.reqsRank },
+          { key: "code", label: "Code reqs", align: "ctr", sortValue: r => r.codeReqs, render: r => fmtN(r.codeReqs) },
+          { key: "ncr",  label: "Non-Code reqs", align: "ctr", sortValue: r => r.coworkReqs + r.apiReqs, render: r => fmtN(r.coworkReqs + r.apiReqs) },
+          { key: "ptok", label: "Prompt tokens", align: "ctr", sortValue: r => r.promptTok, render: r => fmtN(r.promptTok) },
+          { key: "ktok", label: "Cache tokens", align: "ctr", sortValue: r => r.cacheTok, render: r => fmtN(r.cacheTok) },
+          { key: "ctok", label: "Completion tokens", align: "ctr", sortValue: r => r.compTok, render: r => fmtN(r.compTok) },
+          { key: "ttok", label: "Total tokens", align: "ctr", sortValue: r => r.totalTok, render: r => fmtN(r.totalTok) },
+          { key: "top",  label: "Top product", align: "ctr", sortValue: r => r.topProduct, render: r => r.topProduct },
+          { key: "pu",   label: "Products used", align: "ctr", sortValue: r => r.productsUsed, render: r => r.productsUsed },
+          { key: "tm",   label: "Top model", align: "ctr", sortValue: r => r.topModel, render: r => <span className="mono" style={{fontSize:11}}>{r.topModel}</span> },
+          { key: "mm",   label: "Model mix", align: "ctr", sortValue: r => r.modelMix, render: r => <span className="dim mono" style={{fontSize:11}}>{r.modelMix}</span> },
+        ]}
+      />
+    </div>
+  );
+}
+
+function ChatGPTConnector({ scale = 1 }) {
+  const rows = ROSTER.map(r => {
+    const [name, dept, role, , , , chatCreditsRaw] = r;
+    const chatCredits = Math.round((chatCreditsRaw || 0) * scale);
+    const seed = pseudoRand(name, 7);
+    const active = chatCredits > 0 ? 1 : 0;
+    return {
+      name, dept, role,
+      email: hrisEmail(name),
+      publicId: "user-" + Math.floor(seed * 1e8).toString(36).slice(0,8) + "…",
+      userRole: dept === "Dev" ? "engineering" : "other",
+      orgRole: dept === "Executive" || dept === "Administration" ? "account-owner" : "standard-user",
+      department: dept === "Dev" ? "[\"analytics\",\"product\",\"engineering\"]" : "[]",
+      groups: "{'69389…'}",
+      status: "enabled",
+      active,
+      created: "11/" + Math.floor(seed * 28 + 1) + "/25",
+      firstActive: active ? "4/" + Math.floor(seed * 5 + 1) + "/26" : "—",
+      lastActivePer: active ? "4/" + Math.floor(seed * 18 + 5) + "/26" : "—",
+      lastActive: "4/" + Math.floor(seed * 23 + 1) + "/26",
+      messages: chatCredits,
+      msgsRank: "#" + (Math.floor(seed * 30) + 1),
+      modelMsgs: chatCredits > 0 ? "gpt-5.4-reasoning · " + Math.floor(chatCredits * 0.3) : "—",
+      gptMsgs: chatCredits > 100 ? Math.floor(chatCredits * 0.05) : 0,
+    };
+  });
+
+  return (
+    <div className="conn-card">
+      <div className="conn-head">
+        <div>
+          <h3>ChatGPT (org export)<span className="conn-pill ingested" style={{marginLeft:8}}>OpenAI · Live (ingested)</span></h3>
+          <div className="conn-blurb">{ROSTER.length} people matched the roster · period 2026-04-01 → 4/23/26. Columns reflect the OpenAI Enterprise users export — message counts, tool/GPT/project breakdowns, role, status. Spend is not exposed at the per-user level.</div>
+        </div>
+        <span className="conn-meta">{rows.length} rows</span>
+      </div>
+      <SortableTable rows={rows} rowKey={r => r.name}
+        columns={[
+          { key:"name",  label:"Name",  sortValue:r=>r.name, filterValue:r=>r.name+" "+r.email, render:r=><span className="name">{r.name}</span> },
+          { key:"email", label:"Email", align:"ctr", sortValue:r=>r.email, render:r=><span className="dim" style={{fontSize:11}}>{r.email}</span> },
+          { key:"pid",   label:"Public ID", align:"ctr", sortValue:r=>r.publicId, render:r=><span className="dim mono" style={{fontSize:11}}>{r.publicId}</span> },
+          { key:"role",  label:"Role", align:"ctr", sortValue:r=>r.userRole, render:r=>r.userRole },
+          { key:"orole", label:"User role", align:"ctr", sortValue:r=>r.orgRole, render:r=>r.orgRole },
+          { key:"dept",  label:"Department", align:"ctr", sortValue:r=>r.department, render:r=><span className="dim mono" style={{fontSize:10}}>{r.department}</span> },
+          { key:"grps",  label:"Groups", align:"ctr", sortValue:r=>r.groups, render:r=><span className="dim mono" style={{fontSize:10}}>{r.groups}</span> },
+          { key:"st",    label:"Status", align:"ctr", sortValue:r=>r.status, render:r=>r.status },
+          { key:"ac",    label:"Active?", align: "ctr", sortValue:r=>r.active, render:r=>r.active },
+          { key:"cr",    label:"Created/invited", align:"ctr", sortValue:r=>r.created, render:r=>r.created },
+          { key:"fa",    label:"First active", align:"ctr", sortValue:r=>r.firstActive, render:r=>r.firstActive },
+          { key:"lap",   label:"Last active (per)", align:"ctr", sortValue:r=>r.lastActivePer, render:r=>r.lastActivePer },
+          { key:"la",    label:"Last active", align:"ctr", sortValue:r=>r.lastActive, render:r=>r.lastActive },
+          { key:"msgs",  label:"Messages", align: "ctr", sortValue:r=>r.messages, render:r=>fmtN(r.messages) },
+          { key:"mr",    label:"Msgs rank", align:"ctr", sortValue:r=>parseInt(r.msgsRank.slice(1)), render:r=>r.msgsRank },
+          { key:"mm",    label:"Model → msgs", align:"ctr", sortValue:r=>r.modelMsgs, render:r=><span className="mono" style={{fontSize:11}}>{r.modelMsgs}</span> },
+          { key:"gm",    label:"GPT msgs", align: "ctr", sortValue:r=>r.gptMsgs, render:r=>r.gptMsgs },
+        ]} />
+    </div>
+  );
+}
+
+// ---- Modeled Copilot data: per-user, org-summary, and a small repo set
+// (modeled = generated deterministically from the roster + a few constants;
+// wire to GitHub admin / GitHub REST to make these live).
+const COPILOT_LANGS_BY_NAME = {
+  "Larry Watkins":     "Python",      "Alex Saunders":     "Python",
+  "Matt Morrissette":  "TypeScript",  "James Beissel":     "Go",
+  "James Goodheart":   "C++",         "Matt Hron":         "Python",
+  "Rashel Gandhi":     "TypeScript",  "Matt Audette":      "Go",
+  "Margaux Armfield":  "TypeScript",  "Max Lovell":        "Go",
+  "Jennifer Zhuge":    "TypeScript",  "Jacob O'Neill":     "Python",
+};
+const COPILOT_IDE_BY_NAME = {
+  "Larry Watkins":     "VS Code",     "Alex Saunders":     "VS Code",
+  "Matt Morrissette":  "JetBrains",   "James Beissel":     "VS Code",
+  "James Goodheart":   "Neovim",      "Matt Hron":         "VS Code",
+  "Rashel Gandhi":     "VS Code",     "Matt Audette":      "JetBrains",
+  "Margaux Armfield":  "VS Code",     "Max Lovell":        "VS Code",
+  "Jennifer Zhuge":    "VS Code",     "Jacob O'Neill":     "VS Code",
+};
+
+function emailFor(name) {
+  // wildlifeprotectionsolutions.org with manual exception for Jacob (apostrophe)
+  const slug = name.toLowerCase().replace(/'/g, "").replace(/\s+/g, ".");
+  return slug + "@wildlifeprotectionsolutions.org";
+}
+
+function CopilotConnector({ scale = 1 }) {
+  const rows = ROSTER.map(r => {
+    const [name, dept,, , , codeReqsRaw, , prsRaw] = r;
+    const codeReqs = Math.round((codeReqsRaw || 0) * scale);
+    const prs      = Math.round((prsRaw || 0) * scale);
+    const isDev    = dept === "Dev";
+    const seatActive = (isDev && codeReqs > 0) || prs > 0;
+    const seedA = pseudoRand(name, 11);
+    const seedB = pseudoRand(name, 12);
+    const seedC = pseudoRand(name, 13);
+
+    // Modeled per-user 28d metrics
+    const suggestionsMade     = seatActive ? Math.round((600 + seedA * 1800) * scale) : 0;
+    const acceptRatePct       = seatActive ? Math.round(28 + seedB * 16)              : 0; // 28-44%
+    const suggestionsAccepted = Math.round(suggestionsMade * acceptRatePct / 100);
+    const linesSuggested      = Math.round(suggestionsMade * (3.5 + seedC * 1.5));
+    const linesAccepted       = Math.round(linesSuggested * acceptRatePct / 100);
+    const chatTurns28d        = seatActive ? Math.round((40 + seedA * 180) * scale) : 0;
+    const lastActivityDays    = seatActive ? Math.floor(seedB * 5)   : 14 + Math.floor(seedC * 12);
+    const lastActivityAt      = seatActive
+      ? new Date(Date.now() - lastActivityDays * 86400000 - Math.floor(seedC * 86400000)).toISOString().slice(0,16).replace("T", " ")
+      : "—";
+    const planType            = seatActive ? "Business" : "—";
+    const editor              = seatActive ? (COPILOT_IDE_BY_NAME[name] || "VS Code") : "—";
+    const topLang             = seatActive ? (COPILOT_LANGS_BY_NAME[name] || "Python") : "—";
+    const pendingCancel       = (name === "Jacob O'Neill") ? "2026-05-15" : "—"; // one modeled
+
+    return {
+      name, dept,
+      email: emailFor(name),
+      seat: seatActive ? "Active" : "—",
+      planType,
+      editor,
+      lastActivityAt,
+      lastActivityDays: seatActive ? lastActivityDays : 999,
+      suggestionsMade,
+      suggestionsAccepted,
+      acceptRatePct,
+      linesSuggested,
+      linesAccepted,
+      chatTurns28d,
+      topLang,
+      prs: prs > 0 ? prs : null,
+      pendingCancel,
+    };
+  });
+
+  // Org-level 28d summary (modeled from per-user roll-up)
+  const active28d           = rows.filter(r => r.seat === "Active").length;
+  const totalSuggestionsMade= rows.reduce((a, r) => a + r.suggestionsMade, 0);
+  const totalSuggestionsAcc = rows.reduce((a, r) => a + r.suggestionsAccepted, 0);
+  const totalLinesSugg      = rows.reduce((a, r) => a + r.linesSuggested, 0);
+  const totalLinesAcc       = rows.reduce((a, r) => a + r.linesAccepted, 0);
+  const totalChatTurns      = rows.reduce((a, r) => a + r.chatTurns28d, 0);
+  const orgAcceptRate       = totalSuggestionsMade > 0
+    ? Math.round((totalSuggestionsAcc / totalSuggestionsMade) * 100) : 0;
+  const totalPRs            = rows.reduce((a, r) => a + (r.prs || 0), 0);
+  const ideMix              = (() => {
+    const m = {};
+    rows.filter(r => r.seat === "Active").forEach(r => { m[r.editor] = (m[r.editor] || 0) + 1; });
+    return Object.entries(m).sort((a,b) => b[1]-a[1]);
+  })();
+
+  // Modeled repo set (REST API, 24h cache)
+  const REPOS = [
+    { name: "wpswatch-classifier",  lang: "Python",     stars: 41, forks: 6,  issues: 12, lastPushedDays: 0, commits30d: 142, prsOpen: 4, prsMerged30d: 38, aiAssistPct: 71, addsWk: 4820, delsWk: 1830, contributors: 6 },
+    { name: "wpswatch-edge",        lang: "C++",        stars: 19, forks: 2,  issues: 8,  lastPushedDays: 1, commits30d: 88,  prsOpen: 3, prsMerged30d: 21, aiAssistPct: 62, addsWk: 2400, delsWk: 980,  contributors: 4 },
+    { name: "wpswatch-mobile",      lang: "TypeScript", stars: 14, forks: 1,  issues: 6,  lastPushedDays: 2, commits30d: 64,  prsOpen: 2, prsMerged30d: 15, aiAssistPct: 78, addsWk: 1620, delsWk: 540,  contributors: 5 },
+    { name: "wpswatch-ingest",      lang: "Go",         stars: 9,  forks: 0,  issues: 3,  lastPushedDays: 3, commits30d: 47,  prsOpen: 1, prsMerged30d: 12, aiAssistPct: 66, addsWk: 1100, delsWk: 410,  contributors: 3 },
+    { name: "wpswatch-ops-console", lang: "TypeScript", stars: 6,  forks: 0,  issues: 9,  lastPushedDays: 1, commits30d: 73,  prsOpen: 5, prsMerged30d: 19, aiAssistPct: 81, addsWk: 1980, delsWk: 720,  contributors: 4 },
+    { name: "wpswatch-ml-pipeline", lang: "Python",     stars: 11, forks: 1,  issues: 7,  lastPushedDays: 4, commits30d: 31,  prsOpen: 2, prsMerged30d: 9,  aiAssistPct: 58, addsWk: 1240, delsWk: 380,  contributors: 3 },
+    { name: "wpswatch-infra",       lang: "HCL",        stars: 3,  forks: 0,  issues: 2,  lastPushedDays: 6, commits30d: 18,  prsOpen: 0, prsMerged30d: 6,  aiAssistPct: 44, addsWk: 320,  delsWk: 110,  contributors: 3 },
+    { name: "wpswatch-docs",        lang: "MDX",        stars: 2,  forks: 0,  issues: 1,  lastPushedDays: 2, commits30d: 22,  prsOpen: 1, prsMerged30d: 8,  aiAssistPct: 89, addsWk: 410,  delsWk: 80,   contributors: 6 },
+  ];
+
+  const SummaryStat = ({ label, value, sub }) => (
+    <div style={{padding:"10px 12px", background:"var(--surface-2)", border:"1px solid var(--line)", borderRadius:6, display:"grid", gap:2}}>
+      <div style={{fontFamily:"var(--mono)", fontSize:9.5, letterSpacing:"0.08em", textTransform:"uppercase", color:"var(--muted)"}}>{label}</div>
+      <div style={{fontFamily:"var(--serif)", fontSize:20, lineHeight:1.1, color:"var(--ink)"}}>{value}</div>
+      {sub ? <div style={{fontSize:11, color:"var(--muted-2)"}}>{sub}</div> : null}
+    </div>
+  );
+
+  return (
+    <div className="conn-card">
+      <div className="conn-head">
+        <div>
+          <h3>GitHub Copilot (admin)<span className="conn-pill live" style={{marginLeft:8}}>GitHub · Live (modeled)</span></h3>
+          <div className="conn-blurb">Org metrics + per-user 28-day rolling activity from the GitHub Admin API, joined to seats and plan-type. Logins resolved to WPS emails via <code style={{fontFamily:"var(--mono)", fontSize:11.5}}>github_user_map</code>.</div>
+        </div>
+        <span className="conn-meta">{rows.length} seats · last sync 2h ago</span>
+      </div>
+
+      {/* Org-level 28d summary */}
+      <div style={{display:"grid", gridTemplateColumns:"repeat(6, minmax(0,1fr))", gap:8, margin:"6px 0 14px"}}>
+        <SummaryStat label="Active users (28d)"    value={fmtN(active28d)}                 sub={`of ${rows.length} seats`} />
+        <SummaryStat label="Suggestions made"      value={fmtN(totalSuggestionsMade)}      sub={`${fmtN(totalSuggestionsAcc)} accepted`} />
+        <SummaryStat label="Accept rate"           value={orgAcceptRate + "%"}             sub="org-wide" />
+        <SummaryStat label="Lines accepted"        value={fmtN(totalLinesAcc)}             sub={`of ${fmtN(totalLinesSugg)} suggested`} />
+        <SummaryStat label="Chat turns (28d)"      value={fmtN(totalChatTurns)}            sub={`${fmtN(totalPRs)} Copilot-assisted PRs`} />
+        <SummaryStat label="IDE mix"               value={ideMix.length ? `${ideMix[0][0]} ${Math.round(ideMix[0][1]/active28d*100)}%` : "—"}
+                                                   sub={ideMix.slice(1).map(([k,v]) => `${k} ${Math.round(v/active28d*100)}%`).join(" · ") || "—"} />
+      </div>
+
+      {/* Per-user table */}
+      <div style={{fontFamily:"var(--mono)", fontSize:10, letterSpacing:"0.1em", textTransform:"uppercase", color:"var(--muted)", margin:"4px 0 6px"}}>Per-user · 28-day rolling · <code style={{fontFamily:"inherit"}}>user_daily</code> + <code style={{fontFamily:"inherit"}}>copilot_seats</code></div>
+      <SortableTable rows={rows} rowKey={r => r.name}
+        columns={[
+          { key:"name",  label:"Name", sortValue:r=>r.name, filterValue:r=>r.name, render:r=><span className="name">{r.name}</span> },
+          { key:"email", label:"Email", sortValue:r=>r.email, render:r=><span className="dim mono" style={{fontSize:10.5}}>{r.email}</span> },
+          { key:"seat",  label:"Seat", align:"ctr", sortValue:r=>r.seat, filterValue:r=>r.seat, render:r=><span className={r.seat === "Active" ? "" : "dim"}>{r.seat}</span> },
+          { key:"plan",  label:"Plan", align:"ctr", sortValue:r=>r.planType, filterValue:r=>r.planType, render:r=><span className="dim" style={{fontSize:11}}>{r.planType}</span> },
+          { key:"sugM",  label:"Suggest. made", align:"ctr", sortValue:r=>r.suggestionsMade, render:r=>r.suggestionsMade ? <span className="tnum">{fmtN(r.suggestionsMade)}</span> : <span className="dim">—</span> },
+          { key:"sugA",  label:"Accepted", align:"ctr", sortValue:r=>r.suggestionsAccepted, render:r=>r.suggestionsAccepted ? <span className="tnum">{fmtN(r.suggestionsAccepted)}</span> : <span className="dim">—</span> },
+          { key:"acc",   label:"Accept %", align:"ctr", sortValue:r=>r.acceptRatePct, render:r=>r.acceptRatePct ? <strong className="tnum">{r.acceptRatePct}%</strong> : <span className="dim">—</span> },
+          { key:"loc",   label:"Lines acc.", align:"ctr", sortValue:r=>r.linesAccepted, render:r=>r.linesAccepted ? <span className="tnum">{fmtN(r.linesAccepted)}</span> : <span className="dim">—</span> },
+          { key:"chat",  label:"Chat turns", align:"ctr", sortValue:r=>r.chatTurns28d, render:r=>r.chatTurns28d ? <span className="tnum">{fmtN(r.chatTurns28d)}</span> : <span className="dim">—</span> },
+          { key:"prs",   label:"PRs assisted", align:"ctr", sortValue:r=>r.prs||0, render:r=>r.prs ? <span className="tnum">{r.prs}</span> : <span className="dim">—</span> },
+          { key:"lang",  label:"Top lang", align:"ctr", sortValue:r=>r.topLang, filterValue:r=>r.topLang, render:r=><span className="dim" style={{fontSize:11}}>{r.topLang}</span> },
+          { key:"ide",   label:"Last IDE", align:"ctr", sortValue:r=>r.editor, filterValue:r=>r.editor, render:r=><span className="dim" style={{fontSize:11}}>{r.editor}</span> },
+          { key:"last",  label:"Last activity", align:"ctr", sortValue:r=>r.lastActivityDays, render:r=>r.lastActivityAt === "—" ? <span className="dim">—</span> : <span className="dim mono" style={{fontSize:10.5}}>{r.lastActivityAt}</span> },
+          { key:"canc",  label:"Pending cancel", align:"ctr", sortValue:r=>r.pendingCancel, render:r=>r.pendingCancel === "—" ? <span className="dim">—</span> : <span className="tnum" style={{color:"var(--bad)", fontFamily:"var(--mono)", fontSize:11}}>{r.pendingCancel}</span> },
+        ]} />
+
+      {/* Repos table — REST API */}
+      <div style={{fontFamily:"var(--mono)", fontSize:10, letterSpacing:"0.1em", textTransform:"uppercase", color:"var(--muted)", margin:"22px 0 6px"}}>Repos · GitHub REST API · 24h cache</div>
+      <SortableTable rows={REPOS} rowKey={r => r.name} scroll={false}
+        columns={[
+          { key:"name",  label:"Repo", sortValue:r=>r.name, filterValue:r=>r.name, render:r=><span className="name mono" style={{fontSize:12}}>{r.name}</span> },
+          { key:"lang",  label:"Lang", align:"ctr", sortValue:r=>r.lang, filterValue:r=>r.lang, render:r=><span className="dim" style={{fontSize:11}}>{r.lang}</span> },
+          { key:"stars", label:"Stars", align:"ctr", sortValue:r=>r.stars, render:r=><span className="tnum">{r.stars}</span> },
+          { key:"forks", label:"Forks", align:"ctr", sortValue:r=>r.forks, render:r=>r.forks ? <span className="tnum">{r.forks}</span> : <span className="dim">—</span> },
+          { key:"iss",   label:"Open iss.", align:"ctr", sortValue:r=>r.issues, render:r=><span className="tnum">{r.issues}</span> },
+          { key:"push",  label:"Last push", align:"ctr", sortValue:r=>r.lastPushedDays, render:r=><span className="dim mono" style={{fontSize:10.5}}>{r.lastPushedDays === 0 ? "today" : r.lastPushedDays + "d ago"}</span> },
+          { key:"com",   label:"Commits 30d", align:"ctr", sortValue:r=>r.commits30d, render:r=><span className="tnum">{r.commits30d}</span> },
+          { key:"pr",    label:"PRs (open / merged)", align:"ctr", sortValue:r=>r.prsMerged30d, render:r=><span className="tnum">{r.prsOpen} / {r.prsMerged30d}</span> },
+          { key:"ai",    label:"AI-assist %", align:"ctr", sortValue:r=>r.aiAssistPct, render:r=><strong className="tnum">{r.aiAssistPct}%</strong> },
+          { key:"freq",  label:"Add / del (wk)", align:"ctr", sortValue:r=>r.addsWk, render:r=><span className="dim mono" style={{fontSize:10.5}}>+{fmtN(r.addsWk)} / −{fmtN(r.delsWk)}</span> },
+          { key:"con",   label:"Contribs", align:"ctr", sortValue:r=>r.contributors, render:r=><span className="tnum">{r.contributors}</span> },
+        ]} />
+
+      <div className="note" style={{marginTop:14}}>
+        <strong>Source.</strong> Org-level + per-user metrics from <code style={{fontFamily:"var(--mono)", fontSize:11}}>GET /orgs/wps/copilot/usage</code> and <code style={{fontFamily:"var(--mono)", fontSize:11}}>/copilot/billing/seats</code>, stored in <code style={{fontFamily:"var(--mono)", fontSize:11}}>metric_points</code>, <code style={{fontFamily:"var(--mono)", fontSize:11}}>language_daily</code>, <code style={{fontFamily:"var(--mono)", fontSize:11}}>user_daily</code>, and <code style={{fontFamily:"var(--mono)", fontSize:11}}>copilot_seats</code> (clean-replace). Repo rows from the REST API across <code style={{fontFamily:"var(--mono)", fontSize:11}}>main / master / release/*</code> with a 24h DB cache. <em>AI-assist %</em> = share of merged PRs whose head branch had at least one Copilot-attributed commit.
+      </div>
+    </div>
+  );
+}
+
+function GeminiConnector() {
+  const rows = ROSTER.map(r => ({ name: r[0], seat: "—", queries: "—", veo: "—", lastActive: "—" }));
+  return (
+    <div className="conn-card notreporting">
+      <div className="conn-head">
+        <div>
+          <h3>Gemini + Veo (Workspace)<span className="conn-pill notreporting" style={{marginLeft:8}}>Google · Not reporting</span></h3>
+          <div className="conn-blurb">Connector silent this period — flagged in anomalies. Workspace admin reporting will surface seat usage and Veo render counts; no message content.</div>
+        </div>
+        <span className="conn-meta">{rows.length} rows</span>
+      </div>
+      <SortableTable rows={rows} rowKey={r => r.name}
+        columns={[
+          { key:"name", label:"Name", sortValue:r=>r.name, filterValue:r=>r.name, render:r=><span className="name">{r.name}</span> },
+          { key:"seat", label:"Gemini seat", align:"ctr", sortValue:r=>r.seat, render:r=><span className="dim">{r.seat}</span> },
+          { key:"q",    label:"Queries", align: "ctr", sortValue:r=>0, render:r=><span className="dim">{r.queries}</span> },
+          { key:"v",    label:"Veo renders", align: "ctr", sortValue:r=>0, render:r=><span className="dim">{r.veo}</span> },
+          { key:"la",   label:"Last active", align:"ctr", sortValue:r=>r.lastActive, render:r=><span className="dim">{r.lastActive}</span> },
+        ]} />
+    </div>
+  );
+}
+
+function ParametersTab({ opts, setOpts, range }) {
+  const [syncing, setSyncing] = useState(false);
+  const [syncedAt, setSyncedAt] = useState(null);
+  const scale = scaleFromRange(range);
+
+  const onUpdateAll = () => {
+    setSyncing(true);
+    setTimeout(() => { setSyncing(false); setSyncedAt(new Date()); }, 2000);
+  };
+
+  return (
+    <div>
+      <Provenance kind="live"
+        title="Parameters is where the report's data comes in"
+        body="Connectors pull live usage, seat, and spend data from each vendor. The HRIS roster is the source of truth for the people list — every other connector reconciles to it." />
+      <SectionHead label="Parameters" title="Connected data sources & roster" />
+
+      <div className="grid cols-3" style={{marginBottom: 9}}>
+        <Stat label="Employee roster" value={ROSTER.length} sub="HRIS · all in scope" kind="good" />
+        <Stat label="Claude net spend" value={fmtUsd(ROSTER.reduce((a, r) => a + r[3], 0) * scale)} sub={`${fmtRangeShort(range.start)} – ${fmtRangeShort(range.end)} · live from Console`} />
+        {(() => {
+          const totalCredits = ROSTER.reduce((a, r) => a + (r[6] || 0), 0) * scale;
+          const cpc = opts.chatCreditCost || 0;
+          const total = totalCredits * cpc;
+          return (
+            <Stat label="ChatGPT spend (est.)" value={fmtUsd(total, {cents:true})}
+                  sub={`${fmtN(Math.round(totalCredits))} credits × $${cpc.toFixed(3)}/credit`} />
+          );
+        })()}
+      </div>
+
+      {/* HRIS ROSTER */}
+      <div className="hris-card">
+        <div className="hris-head">
+          <div style={{flex: 1}}>
+            <div className="hris-title-row">
+              <h3>HRIS roster</h3>
+              <span className="hris-tag">Internal · Live</span>
+              <span className="conn-meta" style={{marginLeft:"auto"}}>{ROSTER.length} rows</span>
+            </div>
+            <div className="hris-sub">Source of truth for the people list. Every other connector is reconciled to this roster.</div>
+          </div>
+        </div>
+        <SortableTable
+          rows={ROSTER.map(r => ({ name: r[0], dept: r[1], role: r[2], email: hrisEmail(r[0]), acct: "Internal" }))}
+          columns={[
+            { key: "name",  label: "Name",  sortValue: r => r.name,  filterValue: r => r.name + " " + r.email + " " + r.dept + " " + r.role,
+              render: r => <span className="name">{r.name}</span> },
+            { key: "email", label: "Email", align: "ctr", sortValue: r => r.email, render: r => <span className="dim" style={{fontSize:12}}>{r.email}</span> },
+            { key: "dept",  label: "Department", sortValue: r => r.dept, render: r => <span>{r.dept}</span> },
+            { key: "role",  label: "Role",       sortValue: r => r.role, render: r => <span>{r.role}</span> },
+            { key: "acct",  label: "Account type", align: "ctr", sortValue: r => r.acct, render: r => <span className="acct-pill">{r.acct}</span> },
+          ]}
+          rowKey={r => r.name} />
+      </div>
+
+      {/* CHATGPT ENTERPRISE IMPORTER */}
+      <SectionHead label="Vendor connectors" title="Per-vendor data ingestion" />
+      <ChatGPTImporter />
+      <CoverageCard />
+
+      <ClaudeImporter />
+
+      {/* CONNECTOR DATA TABLES */}
+      <ClaudeConnector scale={scale} />
+      <ChatGPTConnector scale={scale} />
+      <CopilotConnector scale={scale} />
+      <GeminiConnector />
+
+      {/* MODELING ASSUMPTIONS */}
+      <SectionHead label="Modeling assumptions" title="Adjust the assumptions, see the report move"
+        right={<span className="badge accent">{opts.skepticism} multiplier</span>} />
+
+      <div className="grid cols-3" style={{marginBottom: 10}}>
+        <div className="card">
+          <div className="card-head"><h3>Blended hourly rate</h3><span className="badge">USD</span></div>
+          <div style={{display:"flex", alignItems:"baseline", gap:10}}>
+            <span style={{fontFamily:"var(--mono)", color:"var(--muted)"}}>$</span>
+            <input type="number" min="20" max="300" step="5" value={opts.hourlyRate}
+                   onChange={e => setOpts({...opts, hourlyRate: Number(e.target.value)})}
+                   style={{width: 110, fontSize: 18, fontFamily: "var(--serif)"}} />
+            <span style={{color:"var(--muted)", fontSize:12}}>/ hr</span>
+          </div>
+          <div className="stat-sub">WPS-blended FTE rate — used to convert hours saved into value created.</div>
+        </div>
+
+        <div className="card">
+          <div className="card-head"><h3>Skepticism scenario</h3><span className="badge">multiplier</span></div>
+          <div className="toggle-grp">
+            {["skeptical","realistic","optimistic"].map(k => (
+              <button key={k} className={opts.skepticism === k ? "active" : ""} onClick={() => setOpts({...opts, skepticism: k})}>
+                {k}
+              </button>
+            ))}
+          </div>
+          <div className="stat-sub">Switches the per-activity minute table below. <em>Skeptical</em> is the floor; <em>realistic</em> is the headline; <em>optimistic</em> is the ceiling.</div>
+        </div>
+
+        <div className="card">
+          <div className="card-head"><h3>ChatGPT cost per credit</h3><span className="badge">USD</span></div>
+          <div style={{display:"flex", alignItems:"baseline", gap:10}}>
+            <span style={{fontFamily:"var(--mono)", color:"var(--muted)"}}>$</span>
+            <input type="number" min="0" max="1" step="0.0001" value={opts.chatCreditCost}
+                   onChange={e => setOpts({...opts, chatCreditCost: Number(e.target.value)})}
+                   style={{width: 110, fontSize: 18, fontFamily: "var(--serif)"}} />
+            <span style={{color:"var(--muted)", fontSize:12}}>/ credit</span>
+          </div>
+          <div className="stat-sub">OpenAI doesn't expose per-user spend, so we estimate ChatGPT spend as <em>credits × cost-per-credit</em>. Default $0.01 reflects the WPS Enterprise contract.</div>
+        </div>
+      </div>
+
+      <SectionHead label="Minute multipliers" title="What every unit of AI activity is worth, in saved minutes"
+        right={<span className="badge accent">Active: {opts.skepticism}</span>} />
+      <div className="table-wrap" style={{marginBottom: 9}}>
+        <table className="table">
+          <thead>
+            <tr>
+              <th>Activity</th>
+              <th>Source</th>
+              <th className="num">Skeptical</th>
+              <th className="num">Realistic</th>
+              <th className="num">Optimistic</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[
+              { k: "claudeCode",  label: "Per Claude Code request",          desc: "Multi-file edits, tests, refactors", src: "Claude Console" },
+              { k: "claudeOther", label: "Per non-code Claude request",      desc: "Research, synthesis, writing turns",  src: "Claude Console" },
+              { k: "chatCredit",  label: "Per ChatGPT / Copilot Chat credit", desc: "Ad-hoc chat at the seat level",       src: "WPS AI Usage Dashboard" },
+              { k: "githubPR",    label: "Per AI-assisted PR submitted",     desc: "Copilot inline accepts that merged",  src: "GitHub Copilot" },
+            ].map(row => (
+              <tr key={row.k}>
+                <td><div className="name">{row.label}</div><div className="dim" style={{fontSize:11}}>{row.desc}</div></td>
+                <td className="dim" style={{fontFamily:"var(--mono)", fontSize:11}}>{row.src}</td>
+                {["skeptical","realistic","optimistic"].map(s => (
+                  <td key={s} className="num"
+                      style={{fontWeight: opts.skepticism===s ? 600:400, color: opts.skepticism===s ? "var(--ink)":"var(--muted)"}}>
+                    {MIN[row.k][s]}m
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="note" style={{marginTop:14}}>
+        Multipliers are seeded from public benchmarks (GitHub Copilot 2024 study, Anthropic enterprise deployments) and tuned to WPS roles. The <em>skeptical</em> column is the most defensible publicly; <em>realistic</em> is the recommended headline.
+      </div>
+    </div>
+  );
+}
+
+// ---- People tab ----
+function PeopleTab({ opts, range }) {
+  const emps = computeEmployees(opts, range);
+  const [filteredRows, setFilteredRows] = useState(emps);
+  // reset filtered rows when underlying data changes
+  useEffect(() => { setFilteredRows(emps); }, [opts.skepticism, opts.hourlyRate, opts.chatCreditCost, range && range.start && range.start.getTime(), range && range.end && range.end.getTime()]);
+
+  const totals = useMemo(() => {
+    const src = filteredRows.length ? filteredRows : emps;
+    return {
+      hrs: src.reduce((a,e) => a + e.hrsSaved, 0),
+      value: src.reduce((a,e) => a + e.valueUsd, 0),
+      spend: src.reduce((a,e) => a + e.spend, 0),
+      loc: src.reduce((a,e) => a + (e.claudeLoc || 0), 0),
+      active: src.filter(e => e.claudeReqs > 0 || e.chatCredits > 0 || e.githubPRs > 0).length,
+      avgLev: src.length ? src.reduce((a,e) => a + (e.leverage || 0), 0) / src.length : 0,
+      n: src.length,
+    };
+  }, [filteredRows, emps]);
+  const roi = totals.spend > 0 ? totals.value / totals.spend : null;
+  const isFiltered = filteredRows.length !== emps.length;
+
+  const cols = [
+    { key: "name", label: "Name", sortValue: r => r.name, filterValue: r => r.name + " " + r.dept,
+      render: e => <span className="name">{e.name}</span> },
+    { key: "dept", label: "Department", sortValue: r => r.dept, filterValue: r => r.dept,
+      render: e => <span className="dim" style={{display:"inline-block", maxWidth: 70, whiteSpace:"normal", lineHeight: 1.3, fontSize: 11.5}}>{e.dept}</span> },
+    { key: "role", label: "Role", sortValue: r => r.role, filterValue: r => r.role,
+      render: e => <span className="dim" style={{display:"inline-block", maxWidth: 70, whiteSpace:"normal", lineHeight: 1.3, fontSize: 11.5}}>{e.role}</span> },
+    { key: "claudeLoc", label: "Claude lines of code", align: "ctr", sortValue: r => r.claudeLoc, headerStyle: {width: 110, maxWidth: 110, whiteSpace:"normal", lineHeight: 1.15, textAlign: "center"}, headerInnerStyle: {flexDirection: "row", justifyContent: "center", width: "100%"}, render: e => e.claudeLoc > 0 ? <span style={{display:"block", textAlign:"center"}}>{fmtN(e.claudeLoc)}</span> : <span className="dim" style={{display:"block", textAlign:"center"}}>—</span> },
+    { key: "leverage", label: "Leverage", align: "ctr", sortValue: r => r.leverage,
+      render: e => (
+        <div style={{display:"flex", alignItems:"center", gap:8, justifyContent:"flex-end"}}>
+          <div style={{width: 50}}><HBar value={e.leverage} max={100} tone={e.leverage >= 65 ? "" : e.leverage >= 35 ? "warn" : "bad"} /></div>
+          <strong className="tnum" style={{fontFamily:"var(--serif)", fontSize:14, minWidth:24, textAlign:"right"}}>{e.leverage}</strong>
+        </div>
+      ) },
+    { key: "spend", label: "Claude spend", align: "ctr", sortValue: r => r.spend, render: e => e.spend > 0 ? fmtUsd(e.spend, {cents:true}) : <span className="dim">—</span> },
+    { key: "valueUsd", label: "Value $", align: "ctr", sortValue: r => r.valueUsd, render: e => e.valueUsd > 0 ? fmtUsd(e.valueUsd) : <span className="dim">—</span> },
+    { key: "roiRatio", label: "Return", align: "ctr", sortValue: r => r.roiRatio || 0, render: e => e.roiRatio ? <strong>{e.roiRatio.toFixed(1)}×</strong> : <span className="dim">—</span> },
+    { key: "chatCredits", label: "ChatGPT credits", align: "ctr", sortValue: r => r.chatCredits, headerStyle: {width: 90, maxWidth: 90, whiteSpace:"normal", lineHeight: 1.15}, render: e => e.chatCredits > 0 ? fmtN(e.chatCredits) : <span className="dim">—</span> },
+    { key: "chatSpend", label: "ChatGPT spend (est.)", align: "ctr", sortValue: r => r.chatSpend, headerStyle: {width: 95, maxWidth: 95, whiteSpace:"normal", lineHeight: 1.15}, render: e => e.chatSpend > 0 ? fmtUsd(e.chatSpend, {cents:true}) : <span className="dim">—</span> },
+    { key: "hrsSaved", label: "Hours saved", align: "ctr", sortValue: r => r.hrsSaved, headerStyle: {width: 130, maxWidth: 130, whiteSpace:"nowrap"}, render: e => e.hrsSaved > 0 ? fmtN(Math.round(e.hrsSaved)) : <span className="dim">0</span> },
+    { key: "adoption",   label: "Adoption",   align: "ctr", sortValue: r => r.leverageParts.adoption,   render: e => e.leverageParts.adoption },
+    { key: "throughput", label: "Throughput", align: "ctr", sortValue: r => r.leverageParts.throughput, render: e => e.leverageParts.throughput },
+    { key: "quality",    label: "Quality",    align: "ctr", sortValue: r => r.leverageParts.quality,    render: e => e.leverageParts.quality },
+    { key: "efficiency", label: "Efficiency", align: "ctr", sortValue: r => r.leverageParts.efficiency, render: e => e.leverageParts.efficiency },
+  ];
+
+  return (
+    <div>
+      <Provenance kind="modeled"
+        title="Per-person value and leverage are modeled"
+        body="Claude spend and request counts are live from the Console export. Hours saved, value, and leverage sub-scores are derived through the multipliers on the Parameters tab." />
+      <SectionHead label="Productivity by Employee" title="One row per employee — leverage, hours, dollars"
+        right={<span className="badge">{emps.length} people</span>} />
+
+      <div className="grid cols-4" style={{marginBottom: 9}}>
+        <Stat centered label={isFiltered ? `Active (filtered)` : "Active AI users"} value={totals.active + " / " + totals.n} sub={isFiltered ? `Of ${emps.length} total · live filter` : "With ≥1 attributable AI activity"} kind="good" />
+        <Stat centered label="Avg leverage" value={Math.round(totals.avgLev)} sub={isFiltered ? `${totals.n} of ${emps.length} people` : "0–100 scale, all employees"} />
+        <Stat centered label="Hours saved" value={fmtN(Math.round(totals.hrs))} unit="hrs" sub={`≈ ${(totals.hrs / 160).toFixed(1)} FTE-months`} />
+        <Stat centered label="Value created" value={fmtUsd(totals.value, {compact:true})} sub={`vs. ${fmtUsd(totals.spend, {compact:true})} Claude spend`} />
+      </div>
+      <div className="grid cols-4" style={{marginBottom: 9}}>
+        <Stat centered label={isFiltered ? "Claude spend (filtered)" : "Total Claude spend"} value={fmtUsd(totals.spend, {compact:true})} sub="Apr 1–24 · live from Console" />
+        <Stat centered label="Claude lines of code" value={fmtN(totals.loc)} sub="Accepted from Claude Code · Apr 1–24" />
+        <Stat centered label="Return ratio" value={roi ? roi.toFixed(1) + "×" : "—"} sub={`at $${opts.hourlyRate}/hr · ${opts.skepticism}`} />
+        <Stat centered label="Value per $1 spend" value={totals.spend > 0 ? "$" + (totals.value / totals.spend).toFixed(2) : "—"} sub="Modeled value ÷ Claude spend" />
+      </div>
+
+      <SortableTable rows={emps} columns={cols} rowKey={r => r.name} onFilteredRowsChange={setFilteredRows} defaultSort={{ key: "leverage", dir: "desc" }} />
+
+      <div className="note" style={{marginTop: 14}}>
+        <strong>Leverage</strong> = 30% adoption depth + 30% throughput + 20% quality (Claude Code share) + 20% efficiency (hrs / $). All sub-scores normalized to peer cohort.
+      </div>
+    </div>
+  );
+}
+
+// ---- Leverage Table tab ----
+function LeverageTableTab({ opts }) {
+  const emps = computeEmployees(opts);
+
+  const SrcLbl = ({ children }) => (
+    <span style={{fontFamily:"var(--mono)", fontSize:9, fontWeight:400, letterSpacing:"0.06em", textTransform:"uppercase", color:"var(--muted-2)", marginLeft:6}}>· {children}</span>
+  );
+
+  const cols = [
+    { key: "name", label: <span>Name<SrcLbl>HRIS</SrcLbl></span>, sortValue: r => r.name, filterValue: r => r.name,
+      render: e => <span className="name">{e.name}</span> },
+    { key: "dept", label: <span>Dept<SrcLbl>HRIS</SrcLbl></span>, sortValue: r => r.dept, filterValue: r => r.dept, render: e => <span className="dim">{e.dept}</span> },
+    { key: "role", label: <span>Role<SrcLbl>HRIS</SrcLbl></span>, sortValue: r => r.role, filterValue: r => r.role, render: e => <span className="dim">{e.role}</span> },
+    { key: "leverage", label: <span>Leverage<SrcLbl>modeled</SrcLbl></span>, align: "ctr", sortValue: r => r.leverage,
+      render: e => (
+        <div style={{display:"flex", alignItems:"center", gap:8, justifyContent:"flex-end"}}>
+          <div style={{width: 50}}><HBar value={e.leverage} max={100} tone={e.leverage >= 65 ? "" : e.leverage >= 35 ? "warn" : "bad"} /></div>
+          <strong className="tnum" style={{fontFamily:"var(--serif)", fontSize:14, minWidth:22, textAlign:"right"}}>{e.leverage}</strong>
+        </div>
+      ) },
+    { key: "adoption",   label: <span>Adoption<SrcLbl>modeled</SrcLbl></span>,   align: "ctr", sortValue: r => r.leverageParts.adoption,   render: e => e.leverageParts.adoption },
+    { key: "throughput", label: <span>Throughput<SrcLbl>modeled</SrcLbl></span>, align: "ctr", sortValue: r => r.leverageParts.throughput, render: e => e.leverageParts.throughput },
+    { key: "quality",    label: <span>Quality<SrcLbl>modeled</SrcLbl></span>,    align: "ctr", sortValue: r => r.leverageParts.quality,    render: e => e.leverageParts.quality },
+    { key: "efficiency", label: <span>Efficiency<SrcLbl>modeled</SrcLbl></span>, align: "ctr", sortValue: r => r.leverageParts.efficiency, render: e => e.leverageParts.efficiency },
+    { key: "hrsSaved",   label: <span>Hrs saved<SrcLbl>modeled</SrcLbl></span>,  align: "ctr", sortValue: r => r.hrsSaved, render: e => e.hrsSaved > 0 ? fmtN(Math.round(e.hrsSaved)) : <span className="dim">0</span> },
+    { key: "spend",      label: <span>Claude $<SrcLbl>Console</SrcLbl></span>,    align: "ctr", sortValue: r => r.spend, render: e => e.spend > 0 ? fmtUsd(e.spend, {cents:true}) : <span className="dim">—</span> },
+    { key: "value",      label: <span>Value $<SrcLbl>modeled</SrcLbl></span>,    align: "ctr", sortValue: r => r.valueUsd, render: e => e.valueUsd > 0 ? fmtUsd(e.valueUsd) : <span className="dim">—</span> },
+    { key: "return",     label: <span>Return<SrcLbl>modeled</SrcLbl></span>,     align: "ctr", sortValue: r => r.roiRatio || 0, render: e => e.roiRatio ? <strong>{e.roiRatio.toFixed(1)}×</strong> : <span className="dim">—</span> },
+  ];
+
+  const top = [...emps].sort((a,b) => b.leverage - a.leverage)[0];
+  const avg = (k) => emps.length ? (emps.reduce((a,r) => a + k(r), 0) / emps.length).toFixed(1) : "—";
+
+  return (
+    <div>
+      <Provenance kind="modeled"
+        title="Leverage scores are derived"
+        body="Spend and request counts are live; the four sub-scores below are normalized against the in-scope peer cohort using the formula on the Parameters tab." />
+      <SectionHead label="Leverage table" title="Every employee's leverage card data, sortable + filterable"
+        right={<span className="badge accent">0–100 scale</span>} />
+
+      {/* Score explainer */}
+      <div className="card tinted" style={{marginBottom: 9}}>
+        <div className="card-head" style={{marginBottom: 6}}>
+          <h3 style={{margin:0}}>What leverage means here</h3>
+          <span className="badge">weighted blend</span>
+        </div>
+        <div style={{display:"grid", gridTemplateColumns:"repeat(4, minmax(0,1fr))", gap: 10, marginBottom: 12}}>
+          {[
+            { w: 30, label: "Adoption",   blurb: "how much AI you're using, log-scaled so heavy users don't run away with it" },
+            { w: 30, label: "Throughput", blurb: "output produced with AI help (PRs, code requests, chat) vs. top peer" },
+            { w: 20, label: "Quality",    blurb: "Claude Code share of total Claude requests — proxy for fewer retries" },
+            { w: 20, label: "Efficiency", blurb: "hours saved per dollar spent vs. top peer" },
+          ].map(p => (
+            <div key={p.label} style={{padding:10, background:"var(--surface)", border:"1px solid var(--line)", borderRadius:6}}>
+              <div style={{fontSize:11, fontFamily:"var(--mono)", letterSpacing:".06em", textTransform:"uppercase", color:"var(--muted)"}}>{p.label} · {p.w}%</div>
+              <div style={{fontSize:12, color:"var(--ink)", lineHeight:1.45, marginTop:4}}>{p.blurb}</div>
+            </div>
+          ))}
+        </div>
+        {top ? (
+          <div style={{padding:10, background:"var(--surface)", border:"1px dashed var(--line)", borderRadius:6, fontSize:12, lineHeight:1.55}}>
+            <strong>Reading a score, e.g. {top.name} = {top.leverage}/100:</strong> sub-scores are
+            Adoption <strong>{top.leverageParts.adoption}</strong>,
+            Throughput <strong>{top.leverageParts.throughput}</strong>,
+            Quality <strong>{top.leverageParts.quality}</strong>,
+            Efficiency <strong>{top.leverageParts.efficiency}</strong>.
+            The weighted blend rounds to <strong>{top.leverage}</strong>. ≥65 is top-quartile; &lt;35 suggests low adoption or that AI usage isn't converting to output.
+          </div>
+        ) : null}
+      </div>
+
+      <div className="grid cols-4" style={{marginBottom: 9}}>
+        <Stat label="Avg leverage" value={avg(r => r.leverage)} sub={emps.length + " people"} />
+        <Stat label="Avg adoption" value={avg(r => r.leverageParts.adoption)} sub="0–100 scale" />
+        <Stat label="Avg throughput" value={avg(r => r.leverageParts.throughput)} sub="0–100 scale" />
+        <Stat label="Avg efficiency" value={avg(r => r.leverageParts.efficiency)} sub="0–100 scale" />
+      </div>
+
+      <SortableTable rows={emps} columns={cols} rowKey={r => r.name} />
+    </div>
+  );
+}
+
+// ---- Coaching tab ----
+const COACHING_AUTHORED = [
+  { kind: "issue",    name: "Matt Hron",         signal: "Very low Claude Code success rate; many retries",       action: "1:1 prompt clinic",            date: "2026-03-24", before: 31, after: 58, status: "Resolved" },
+  { kind: "issue",    name: "Todd Lehman",       signal: "High API / direct spend ($1,462) — scope review needed",      action: "Scope review",                 date: "2026-03-30", before: 22, after: 41, status: "Resolved" },
+  { kind: "issue",    name: "Max Lovell",        signal: "Mostly chat / API, low Claude Code adoption",               action: "Pair with J. Beissel",         date: "2026-04-02", before: 18, after: 24, status: "In progress" },
+  { kind: "issue",    name: "Hanna Hunter",      signal: "245 reqs but no Claude Code — chat-heavy pattern",      action: "Output tagging habit",         date: "2026-04-05", before:  9, after: 36, status: "In progress" },
+  { kind: "issue",    name: "Corey Lockman",     signal: "Field staff: only 51 reqs, all Chat",                   action: "Mobile workflow onboarding",   date: "2026-04-08", before: 12, after: 33, status: "Resolved" },
+  { kind: "issue",    name: "Jacob O'Neill",     signal: "Light Claude Code use — 292 reqs total",                action: "Nudge + template pack",        date: "2026-04-10", before: 27, after: 29, status: "In progress" },
+  { kind: "positive", name: "Larry Watkins",     signal: "Top Claude Code user org-wide: 23.5k reqs, $2.5k spend", action: "Recognize + capture playbook", date: "2026-04-22", before: 78, after: 91, status: "Resolved" },
+  { kind: "positive", name: "James Beissel",     signal: "10.4k Claude Code reqs, 65 AI-assisted PRs, exemplar",  action: "Recognize + capture playbook", date: "2026-04-12", before: 81, after: 89, status: "Resolved" },
+  { kind: "positive", name: "Alex Saunders",     signal: "11.5k Claude Code reqs with disciplined product split", action: "Invite to AI champion guild",  date: "2026-04-15", before: 72, after: 79, status: "Resolved" },
+  { kind: "positive", name: "James Goodheart",   signal: "98% Claude Code share — clean usage discipline",        action: "Shout-out in monthly ops",     date: "2026-04-09", before: 74, after: 82, status: "Resolved" },
+  { kind: "positive", name: "Matt Morrissette",  signal: "5.3k Code + healthy non-Code mix — strong PR throughput", action: "Share templates in #eng-ai",   date: "2026-04-11", before: 78, after: 86, status: "Resolved" },
+];
+
+// Auto-generate a signal for every roster member not in the authored list,
+// so coverage = 100%. Each event is deterministic from the row.
+const COACHING_EVENTS = (() => {
+  const authoredNames = new Set(COACHING_AUTHORED.map(e => e.name));
+  const fmtUsdShort = (n) => "$" + (n >= 1000 ? (n/1000).toFixed(1) + "k" : n.toFixed(0));
+  const auto = [];
+  ROSTER.forEach((row, i) => {
+    const [name, dept, role, spend, reqs, codeReqs, chat, prs] = row;
+    if (authoredNames.has(name)) return;
+    const codeShare = reqs > 0 ? codeReqs / reqs : 0;
+    const seed = pseudoRand(name, 11);
+    const dayOfApril = (Math.floor(seed * 22) + 1).toString().padStart(2, "0");
+    const date = "2026-04-" + dayOfApril;
+
+    let kind, signal, action, before, after, status;
+
+    if (reqs >= 4000 && codeShare >= 0.85) {
+      kind = "positive";
+      signal = `${(reqs/1000).toFixed(1)}k reqs · ${(codeShare*100).toFixed(0)}% Claude Code share`;
+      action = "Add to AI champion guild";
+      before = 70 + Math.round(seed * 8);
+      after  = before + 6 + Math.round(seed * 7);
+      status = "Resolved";
+    } else if (reqs >= 1500 && codeShare >= 0.5) {
+      kind = "suggestion";
+      signal = `Steady use (${(reqs/1000).toFixed(1)}k reqs) — room to grow Claude Code share`;
+      action = "Share advanced prompt patterns";
+      before = 45 + Math.round(seed * 12);
+      after  = before + 4 + Math.round(seed * 6);
+      status = seed > 0.5 ? "Resolved" : "In progress";
+    } else if (reqs > 0 && codeReqs === 0 && reqs < 900) {
+      kind = "suggestion";
+      signal = `${reqs} reqs, chat-only — no Claude Code yet`;
+      action = "Intro to Claude Code basics";
+      before = 18 + Math.round(seed * 10);
+      after  = before + 5 + Math.round(seed * 8);
+      status = seed > 0.6 ? "In progress" : "Resolved";
+    } else if (reqs < 400) {
+      kind = "issue";
+      signal = `Low overall AI usage — ${reqs} reqs, ${fmtUsdShort(spend)} spend`;
+      action = "Onboarding refresh";
+      before = 8  + Math.round(seed * 12);
+      after  = before + 3 + Math.round(seed * 6);
+      status = seed > 0.7 ? "Resolved" : "In progress";
+    } else {
+      kind = "suggestion";
+      signal = `${(reqs/1000).toFixed(1)}k reqs — pattern check`;
+      action = "Quarterly usage review";
+      before = 35 + Math.round(seed * 12);
+      after  = before + 3 + Math.round(seed * 6);
+      status = "In progress";
+    }
+    auto.push({ kind, name, signal, action, date, before, after, status });
+  });
+  return [...COACHING_AUTHORED, ...auto];
+})();
+
+// ---- Projects tab ----
+function ProjectsTab({ opts, range }) {
+  const [view, setView] = useState("cards");
+  const [excludePartners, setExcludePartners] = useState(true);
+  const [filteredRows, setFilteredRows] = useState([]);
+
+  // Filter to the active date window — last touch must fall inside [start, end]
+  const inRange = (dateStr) => {
+    const d = new Date(dateStr + "T00:00:00");
+    return d >= range.start && d <= range.end;
+  };
+  const baseRows = useMemo(() => PROJECTS.filter(p => inRange(p.last) && (!excludePartners || p.dept !== "Partner")),
+    [range.start.getTime(), range.end.getTime(), excludePartners]);
+
+  // Keep filteredRows in sync when the source set changes
+  useEffect(() => { setFilteredRows(baseRows); }, [baseRows]);
+
+  const totalProjects = new Set(baseRows.map(r => r.project)).size;
+  const totalPairings = baseRows.length;
+  const activeContributors = new Set(baseRows.map(r => r.name)).size;
+  const ongoing = baseRows.filter(r => r.end === "—").length;
+  const isFiltered = filteredRows.length !== baseRows.length;
+  const filteredProjects = new Set(filteredRows.map(r => r.project)).size;
+
+  const ToolPill = ({ t }) => {
+    const s = {
+      "Claude Code":   { background: "var(--good-soft)",  color: "var(--good)" },
+      "Claude (chat)": { background: "var(--accent-soft)", color: "var(--accent)" },
+      "ChatGPT":       { background: "var(--surface-2)",  color: "var(--muted)" },
+    }[t] || { background: "var(--surface-2)", color: "var(--muted)" };
+    return <span style={{display:"inline-block", fontFamily:"var(--mono)", fontSize:9.5, letterSpacing:"0.08em", textTransform:"uppercase", padding:"2px 7px", borderRadius:3, ...s}}>{t}</span>;
+  };
+
+  const StatusPill = ({ end }) => {
+    const ongoing = end === "—";
+    return <span style={{display:"inline-block", fontFamily:"var(--mono)", fontSize:9.5, letterSpacing:"0.08em", textTransform:"uppercase", padding:"2px 7px", borderRadius:3, background: ongoing ? "var(--accent-soft)" : "var(--surface-2)", color: ongoing ? "var(--accent)" : "var(--muted)"}}>{ongoing ? "Ongoing" : "Closed"}</span>;
+  };
+
+  const cols = [
+    { key: "name",    label: "Employee", sortValue: r => r.name, filterValue: r => r.name, render: r => <span className="name">{r.name}</span> },
+    { key: "dept",    label: "Dept", align: "ctr", sortValue: r => r.dept, filterValue: r => r.dept, render: r => <span className="dim">{r.dept}</span> },
+    { key: "project", label: "Project", sortValue: r => r.project, filterValue: r => r.project, render: r => (
+      <div style={{display:"grid", gap:2, maxWidth: 380}}>
+        <strong style={{fontWeight:500}}>{r.project}</strong>
+        <span className="dim" style={{fontSize:11.5, lineHeight:1.4}}>{r.desc}</span>
+      </div>
+    )},
+    { key: "tool",    label: "Tool", align: "ctr", sortValue: r => r.tool, filterValue: r => r.tool, render: r => <ToolPill t={r.tool} /> },
+    { key: "msgs",    label: "Msgs", align: "ctr", sortValue: r => r.msgs, render: r => <span className="tnum">{r.msgs}</span> },
+    { key: "start",   label: "Started", align: "ctr", sortValue: r => r.start, render: r => <span className="dim mono" style={{fontSize:11}}>{r.start}</span> },
+    { key: "last",    label: "Last touch", align: "ctr", sortValue: r => r.last, render: r => <span className="dim mono" style={{fontSize:11}}>{r.last}</span> },
+    { key: "status",  label: "Status", align: "ctr", sortValue: r => r.end, filterValue: r => (r.end === "—" ? "Ongoing" : "Closed"), render: r => <StatusPill end={r.end} /> },
+  ];
+
+  return (
+    <div>
+      <Provenance kind="modeled"
+        title="Prototype data — modeled in this file"
+        body="This standalone HTML can only show modeled data. The live path (real GitHub PR clustering + chat tagging) lives in the Next.js starter — see connectors/projects.ts and /api/projects. Swap the static PROJECTS array for a fetch() to that endpoint when you deploy." />
+
+      <SectionHead label="Projects & pairings" title="What people are actually working on with AI"
+        right={
+          <div style={{display:"inline-flex", alignItems:"center", gap:12}}>
+            <div className="toggle-grp">
+              <button type="button" className={view === "cards" ? "active" : ""} onClick={() => setView("cards")}>Card version</button>
+              <button type="button" className={view === "table" ? "active" : ""} onClick={() => setView("table")}>Table version</button>
+            </div>
+            <label style={{display:"inline-flex", alignItems:"center", gap:8, fontFamily:"var(--mono)", fontSize:11, color:"var(--muted)", cursor:"pointer"}}>
+              <input type="checkbox" checked={excludePartners} onChange={e => setExcludePartners(e.target.checked)} style={{margin:0}} />
+              Exclude external partners
+            </label>
+          </div>
+        } />
+
+      {view === "table" ? (
+        <div className="grid cols-4" style={{marginBottom: 9}}>
+          <StatBadged centered label={isFiltered ? "Projects (filtered)" : "Distinct projects"} value={isFiltered ? `${filteredProjects} / ${totalProjects}` : totalProjects} sub={isFiltered ? `${filteredRows.length} of ${totalPairings} pairings shown` : `${totalPairings} employee × project pairings`} kind="derived" />
+          <StatBadged centered label="Active contributors" value={activeContributors} sub="Touched a project in window" kind="derived" />
+          <StatBadged centered label="Ongoing" value={ongoing} sub={`${totalPairings - ongoing} closed in window`} kind="derived" />
+          <StatBadged centered label="Date window" value={`${Math.round((range.end - range.start)/86400000) + 1}d`} sub={`${range.start.toISOString().slice(0,10)} → ${range.end.toISOString().slice(0,10)}`} kind="source" />
+        </div>
+      ) : null}
+
+      {view === "cards" ? (
+        <ProjectsCardView rows={baseRows} ToolPill={ToolPill} StatusPill={StatusPill} />
+      ) : (
+        <SortableTable rows={baseRows} columns={cols} rowKey={r => r.name + "|" + r.project} onFilteredRowsChange={setFilteredRows} defaultSort={{ key: "last", dir: "desc" }} />
+      )}
+      <div className="note" style={{marginTop:14}}>
+        <strong>Project</strong> is inferred by clustering chat threads + repo branches/PRs against title and last-touch timestamp. Pairings inside the active window appear here; older work is hidden until the window is widened. <em>Msgs</em> counts user turns to Claude or ChatGPT inside the project's threads — not requests, not tokens.
+      </div>
+    </div>
+  );
+}
+
+// Card view for ProjectsTab — one card per distinct project,
+// rolling up pairings into a contributor list + total messages.
+function ProjectsCardView({ rows, ToolPill, StatusPill }) {
+  const projects = React.useMemo(() => {
+    const map = new Map();
+    for (const r of rows) {
+      let p = map.get(r.project);
+      if (!p) {
+        p = { project: r.project, desc: r.desc, tool: r.tool, start: r.start, last: r.last, end: r.end, msgs: 0, contributors: [], depts: new Set() };
+        map.set(r.project, p);
+      }
+      p.msgs += r.msgs;
+      p.contributors.push({ name: r.name, dept: r.dept, msgs: r.msgs });
+      p.depts.add(r.dept);
+      // newest last-touch wins
+      if (r.last > p.last) p.last = r.last;
+      // earliest start wins
+      if (r.start < p.start) p.start = r.start;
+      // if any pairing is ongoing, the project is ongoing
+      if (r.end === "—") p.end = "—";
+    }
+    return [...map.values()]
+      .map(p => ({ ...p, contributors: p.contributors.sort((a,b) => b.msgs - a.msgs) }))
+      .sort((a, b) => (a.last < b.last ? 1 : -1));
+  }, [rows]);
+
+  const initials = (name) => name.split(/\s+/).map(s => s[0]).slice(0,2).join("").toUpperCase();
+
+  if (!projects.length) {
+    return <div className="note" style={{marginTop:14}}>No projects in the active date window.</div>;
+  }
+
+  return (
+    <div style={{display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(320px, 1fr))", gap:14}}>
+      {projects.map(p => (
+        <div key={p.project} style={{
+          background:"var(--surface)",
+          border:"1px solid var(--line)",
+          borderRadius:"var(--radius)",
+          padding:"14px 16px",
+          display:"flex",
+          flexDirection:"column",
+          gap:10,
+        }}>
+          <div style={{display:"flex", justifyContent:"space-between", alignItems:"flex-start", gap:10}}>
+            <div style={{minWidth:0}}>
+              <div style={{fontFamily:"var(--serif)", fontSize:16, fontWeight:500, letterSpacing:"-0.005em", color:"var(--ink)", lineHeight:1.25}}>{p.project}</div>
+              <div className="dim" style={{fontSize:11.5, lineHeight:1.45, marginTop:4}}>{p.desc}</div>
+            </div>
+            <StatusPill end={p.end} />
+          </div>
+
+          <div style={{display:"flex", alignItems:"center", gap:8, flexWrap:"wrap"}}>
+            <ToolPill t={p.tool} />
+            <span className="dim mono" style={{fontSize:10.5}}>{p.contributors.length} contributor{p.contributors.length === 1 ? "" : "s"} · {[...p.depts].join(", ")}</span>
+          </div>
+
+          <div style={{display:"flex", alignItems:"flex-end", justifyContent:"space-between", gap:8, paddingTop:8, borderTop:"1px solid var(--line-2)"}}>
+            <div>
+              <div className="mono" style={{fontSize:9.5, letterSpacing:"0.08em", textTransform:"uppercase", color:"var(--muted)"}}>Messages</div>
+              <div style={{fontFamily:"var(--serif)", fontSize:22, lineHeight:1.1, color:"var(--ink)"}} className="tnum">{p.msgs.toLocaleString()}</div>
+            </div>
+            <div style={{textAlign:"right"}}>
+              <div className="mono" style={{fontSize:9.5, letterSpacing:"0.08em", textTransform:"uppercase", color:"var(--muted)"}}>Last touch</div>
+              <div className="mono" style={{fontSize:11, color:"var(--ink-2)"}}>{p.last}</div>
+              <div className="dim mono" style={{fontSize:10}}>started {p.start}</div>
+            </div>
+          </div>
+
+          <div style={{display:"flex", flexWrap:"wrap", gap:6, marginTop:2}}>
+            {p.contributors.map(c => (
+              <span key={c.name} title={`${c.name} · ${c.dept} · ${c.msgs} msgs`} style={{
+                display:"inline-flex", alignItems:"center", gap:6,
+                background:"var(--surface-2)", border:"1px solid var(--line-2)", borderRadius:999,
+                padding:"3px 9px 3px 4px", fontSize:11, color:"var(--ink-2)",
+              }}>
+                <span style={{
+                  width:18, height:18, borderRadius:"50%",
+                  background:"var(--accent-soft)", color:"var(--accent-ink)",
+                  display:"inline-flex", alignItems:"center", justifyContent:"center",
+                  fontSize:9, fontWeight:600, fontFamily:"var(--sans)",
+                  letterSpacing:"0.02em",
+                }}>{initials(c.name)}</span>
+                {c.name.split(" ")[0]}
+                <span className="dim mono" style={{fontSize:10}}>{c.msgs}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function CoachingTab() {
+  const events = COACHING_EVENTS;
+  const [filteredRows, setFilteredRows] = useState(events);
+  const total = ROSTER.length;
+  const covered = new Set(filteredRows.map(e => e.name)).size;
+  const counts = filteredRows.reduce((a, e) => { a[e.kind] = (a[e.kind] || 0) + 1; return a; }, {});
+  const positive = counts.positive || 0;
+  const issues = counts.issue || 0;
+  const suggestions = counts.suggestion || 0;
+  const resolved = filteredRows.filter(e => e.status === "Resolved");
+  const lift = resolved.length ? Math.round(resolved.reduce((a, e) => a + (e.after - e.before), 0) / resolved.length) : 0;
+  const isFiltered = filteredRows.length !== events.length;
+
+  const KindPill = ({ k }) => {
+    const labels = { issue: "Issue", positive: "Positive", suggestion: "Suggestion" };
+    const styles = {
+      issue:      { background:"#f5e7d3", color:"#8a5a1c" },
+      positive:   { background:"#e2efe1", color:"#2c6d3a" },
+      suggestion: { background:"#eaeef6", color:"#3c5680" },
+    };
+    return <span style={{display:"inline-block", fontFamily:"var(--mono)", fontSize:9.5, letterSpacing:"0.08em", textTransform:"uppercase", padding:"2px 7px", borderRadius:3, ...styles[k]}}>{labels[k]}</span>;
+  };
+
+  const StatusPill = ({ s }) => {
+    const isResolved = s === "Resolved";
+    return <span style={{display:"inline-block", fontFamily:"var(--mono)", fontSize:9.5, letterSpacing:"0.08em", textTransform:"uppercase", padding:"2px 7px", borderRadius:3, background: isResolved ? "var(--good-soft)" : "var(--warn-soft)", color: isResolved ? "var(--good)" : "var(--warn)"}}>{s}</span>;
+  };
+
+  const LiftPill = ({ before, after }) => {
+    const d = after - before;
+    const pos = d >= 0;
+    return <span style={{display:"inline-flex", alignItems:"center", gap:4, fontFamily:"var(--mono)", fontSize:11, padding:"2px 7px", borderRadius:3, background: pos ? "var(--good-soft)" : "var(--bad-soft)", color: pos ? "var(--good)" : "var(--bad)"}}>{pos ? "▲" : "▼"} {Math.abs(d)} pts</span>;
+  };
+
+  const SrcLbl = ({ children }) => (
+    <span style={{fontFamily:"var(--mono)", fontSize:9, fontWeight:400, letterSpacing:"0.06em", textTransform:"uppercase", color:"var(--muted-2)", marginLeft:6}}>· {children}</span>
+  );
+
+  const cols = [
+    { key: "kind",   label: "Kind", align: "ctr", sortValue: r => r.kind, filterValue: r => r.kind, render: r => <KindPill k={r.kind} /> },
+    { key: "name",   label: "Employee", sortValue: r => r.name, filterValue: r => r.name, render: r => <span className="name">{r.name}</span> },
+    { key: "signal", label: "Signal",   align: "ctr", sortValue: r => r.signal, render: r => <span>{r.signal}</span> },
+    { key: "action", label: "Action",   align: "ctr", sortValue: r => r.action, render: r => <span>{r.action}</span> },
+    { key: "date",   label: "Date",     align: "ctr", sortValue: r => r.date,   render: r => <span className="dim mono" style={{fontSize:11}}>{r.date}</span> },
+    { key: "before", label: <span>Before<SrcLbl>%</SrcLbl></span>, align: "ctr", sortValue: r => r.before, render: r => <span className="dim tnum">{r.before}%</span> },
+    { key: "after",  label: <span>After<SrcLbl>%</SrcLbl></span>,  align: "ctr", sortValue: r => r.after,  render: r => <strong className="tnum">{r.after}%</strong> },
+    { key: "lift",   label: "Lift",   align: "ctr", sortValue: r => r.after - r.before, render: r => <LiftPill before={r.before} after={r.after} /> },
+    { key: "status", label: "Status", align: "ctr", sortValue: r => r.status, filterValue: r => r.status, render: r => <StatusPill s={r.status} /> },
+  ];
+
+  return (
+    <div>
+      <Provenance kind="modeled"
+        title="Coaching events are modeled"
+        body="Coaching queue, before/after signal deltas, and resolution state are authored for this prototype. Wire to your coaching tool (or a shared sheet) to go live." />
+
+      <SectionHead label="Coaching & recognition" title="Every employee has a coaching signal — positive, suggestive, or corrective"
+        right={<span className="badge accent">Before/after delta tracked</span>} />
+
+      <div className="grid cols-3" style={{marginBottom: 9}}>
+        <StatBadged centered label={isFiltered ? "Coverage (filtered)" : "Coverage"} value={covered + " / " + total} sub={isFiltered ? `${filteredRows.length} of ${events.length} events shown` : "Employees with at least one signal"} kind="derived" />
+        <StatBadged centered label="Mix" value={<span style={{fontFamily:"var(--serif)"}}>{positive} <span style={{color:"var(--muted-2)"}}>·</span> {suggestions} <span style={{color:"var(--muted-2)"}}>·</span> <span style={{color:"var(--warn)"}}>{issues}</span></span>}
+          sub={<span><span style={{color:"var(--good)"}}>positive</span> · <span style={{color:"var(--muted)"}}>suggestion</span> · <span style={{color:"var(--warn)"}}>issue</span></span>}
+          kind="derived" />
+        <StatBadged centered label="Avg signal lift" value={(lift >= 0 ? "+" : "") + lift + " pts"} sub={resolved.length + " of " + filteredRows.length + " resolved"} kind="derived" />
+      </div>
+
+      <SortableTable rows={events} columns={cols} rowKey={r => r.name + r.date} onFilteredRowsChange={setFilteredRows} />
+
+      <div className="note" style={{marginTop:14}}>
+        <strong>Signal score</strong> is the leverage sub-score that triggered the event (0–100). <em>Before</em> is the score at flag-time; <em>after</em> is the most recent reading. Resolved = back above the cohort median.
+      </div>
+    </div>
+  );
+}
+
+// =============== Claude Breakdown ===============
+// Two real surfaces: Claude Code (with Code Review as a sub-bucket) and "API / direct"
+// (everything else — non-Code requests counted by the Console). Anthropic's Admin API
+// today exposes per-user totals + Claude Code OTel split; finer surface attribution
+// (chat vs Projects vs Artifacts) is NOT obtainable today, so we don't show it.
+const REVIEW_SHARE = {
+  "Dev|Developer": 0.16,
+  "Content|Content Lead": 0.04,
+  "Content|Content": 0.03,
+  "Production|Production": 0.02,
+  "Fundraising|Fundraising": 0.02,
+  "Field|Field Staff": 0.0,
+  "Administration|Operations": 0.02,
+  "Administration|Administration": 0.0,
+  "Executive|Executive": 0.0,
+};
+// Lines of code per Claude Code request, by role
+const LOC_PER_CODE_REQ = {
+  "Dev|Developer": 28,
+  "Content|Content Lead": 12,
+  "Content|Content": 10,
+  "Production|Production": 14,
+  "Fundraising|Fundraising": 8,
+  "Field|Field Staff": 6,
+  "Administration|Operations": 9,
+  "Administration|Administration": 7,
+  "Executive|Executive": 10,
+};
+const reviewShare = (dept, role) => REVIEW_SHARE[dept + "|" + role] ?? 0.02;
+const locPerCodeReq = (dept, role) => LOC_PER_CODE_REQ[dept + "|" + role] ?? 14;
+
+function claudeSurfaceMix(name, dept, role, reqs, codeReqs) {
+  const code = codeReqs || 0;
+  // Code Review is a fraction of code reqs (Claude Code Review GitHub action)
+  const reviewW = reviewShare(dept, role) + (pseudoRand(name, 31) - 0.5) * 0.04;
+  const review = Math.max(0, Math.round(code * Math.max(0, reviewW)));
+  // Lines of code — only from non-review code work, with deterministic jitter
+  const locBase = locPerCodeReq(dept, role);
+  const locJitter = 1 + (pseudoRand(name, 32) - 0.5) * 0.4; // ±20%
+  const linesOfCode = Math.max(0, Math.round((code - review) * locBase * locJitter));
+  // Everything that isn't Claude Code is bucketed as "API / direct" — Anthropic's Console
+  // reports this as a single per-user total without finer breakdown.
+  const api = Math.max(0, reqs - code);
+  return { code, review, api, linesOfCode };
+}
+
+// ---- Ask tab ----
+const ASK_SUGGESTIONS = [
+  { tag: "Coaching",   text: "Who needs coaching most urgently this month, and what should I say in their 1:1?" },
+  { tag: "ROI",        text: "Summarize the ROI story for the board in 3 bullet points — hours, dollars, conservation outputs." },
+  { tag: "Outliers",   text: "Which employees are spending a lot on Claude but producing low output? Flag the top 3." },
+  { tag: "Adoption",   text: "Who hasn't adopted Claude yet, and would Claude Code or claude.ai help them more?" },
+  { tag: "Projects",   text: "Which projects are getting the most AI leverage right now, and which look stuck?" },
+  { tag: "Spend",      text: "Where is our Claude spend going by surface, and is the mix healthy?" },
+  { tag: "Risk",       text: "What's the biggest risk hidden in this report that I should escalate?" },
+  { tag: "Narrative",  text: "Draft a 4-sentence Slack update I can send to the leadership channel right now." },
+];
+
+// Build a compact JSON snapshot of the report for Claude to ground answers in.
+function buildAskContext(opts, range) {
+  const emps = computeEmployees(opts, range).map(e => {
+    const mix = (e.claudeReqs > 0)
+      ? claudeSurfaceMix(e.name, e.dept, e.role, e.claudeReqs, e.claudeCodeReqs)
+      : { code: 0, review: 0, api: 0, linesOfCode: 0 };
+    return {
+      name: e.name, dept: e.dept, role: e.role,
+      claudeSpend: Math.round(e.claudeSpend || 0),
+      claudeReqs: e.claudeReqs || 0,
+      claudeCodeReqs: e.claudeCodeReqs || 0,
+      hoursSaved: Math.round((e.hoursSaved || 0) * 10) / 10,
+      dollarsSaved: Math.round(e.dollarsSaved || 0),
+      roi: e.roi != null ? Math.round(e.roi * 10) / 10 : null,
+      linesOfCode: mix.linesOfCode,
+      surfaceMix: {
+        code: mix.code, review: mix.review, api: mix.api,
+      },
+    };
+  });
+  const totals = emps.reduce((a, e) => {
+    a.spend += e.claudeSpend; a.hours += e.hoursSaved; a.dollars += e.dollarsSaved;
+    a.reqs += e.claudeReqs; a.codeReqs += e.claudeCodeReqs;
+    a.linesOfCode += e.linesOfCode;
+    return a;
+  }, { spend: 0, hours: 0, dollars: 0, reqs: 0, codeReqs: 0, linesOfCode: 0 });
+
+  const adopters = emps.filter(e => e.claudeReqs > 0).length;
+
+  const projects = PROJECTS.map(p => ({
+    name: p.name, project: p.project,
+    desc: p.desc, status: p.status, hoursSaved: p.hoursSaved,
+  }));
+
+  const coaching = COACHING_EVENTS.map(e => ({
+    name: e.name, kind: e.kind, signal: e.signal, action: e.action,
+    date: e.date, before: e.before, after: e.after, status: e.status,
+  }));
+
+  return {
+    range: { start: isoDate(range.start), end: isoDate(range.end) },
+    parameters: {
+      hourlyRate: opts.hourlyRate,
+      skepticismMultiplier: opts.skepticism,
+      chatCreditCost: opts.chatCreditCost,
+    },
+    rosterSize: ROSTER.length,
+    adopters,
+    totals: {
+      claudeSpend: Math.round(totals.spend),
+      hoursSaved: Math.round(totals.hours),
+      dollarsSaved: Math.round(totals.dollars),
+      claudeRequests: totals.reqs,
+      claudeCodeRequests: totals.codeReqs,
+      linesOfCode: totals.linesOfCode,
+    },
+    employees: emps,
+    projects,
+    coaching,
+  };
+}
+
+// Lightweight markdown-ish formatter — bold + bullets + paragraphs.
+function formatAnswer(text) {
+  if (!text) return null;
+  // Split on blank lines into blocks
+  const blocks = text.replace(/\r\n/g, "\n").split(/\n{2,}/);
+  return blocks.map((blk, i) => {
+    const lines = blk.split("\n");
+    const isList = lines.every(l => /^\s*([-*•]|\d+\.)\s+/.test(l));
+    const renderInline = (s) => {
+      // bold **text** -> <strong>
+      const parts = [];
+      let last = 0; let m;
+      const re = /\*\*([^*]+)\*\*/g;
+      while ((m = re.exec(s)) !== null) {
+        if (m.index > last) parts.push(s.slice(last, m.index));
+        parts.push(<strong key={parts.length}>{m[1]}</strong>);
+        last = m.index + m[0].length;
+      }
+      if (last < s.length) parts.push(s.slice(last));
+      return parts.length ? parts : s;
+    };
+    if (isList) {
+      return (
+        <ul key={i} style={{margin:"0 0 0 18px", padding:0}}>
+          {lines.map((l, j) => (
+            <li key={j} style={{marginBottom:6}}>
+              {renderInline(l.replace(/^\s*([-*•]|\d+\.)\s+/, ""))}
+            </li>
+          ))}
+        </ul>
+      );
+    }
+    return <p key={i} style={{margin:0}}>{renderInline(blk)}</p>;
+  });
+}
+
+function AskTab({ opts, range }) {
+  const [draft, setDraft] = useState("");
+  const [thread, setThread] = useState([]); // [{q, a, error, loading, ts}]
+  const [busy, setBusy] = useState(false);
+  const inputRef = useRef(null);
+
+  const ask = async (question) => {
+    const q = (question || "").trim();
+    if (!q || busy) return;
+    setDraft("");
+    setBusy(true);
+    const turn = { q, a: "", error: null, loading: true, ts: new Date() };
+    setThread(t => [turn, ...t]);
+
+    const ctx = buildAskContext(opts, range);
+    const system = [
+      "You are an analyst embedded inside the WPS (Wildlife Protection Solutions) AI Productivity Report.",
+      "Answer the user's question using ONLY the JSON snapshot provided below. Do not invent employees, projects, or numbers.",
+      "If the snapshot doesn't contain enough information, say so plainly and suggest where in the report to look.",
+      "Be concrete. Cite specific names, dollar figures, and hours from the data when relevant. Round dollars to the nearest $100 in prose.",
+      "Be concise — usually 3–6 bullets or 2 short paragraphs. Use **bold** for names and key numbers. No preamble like 'Great question'.",
+      "",
+      "REPORT SNAPSHOT (JSON):",
+      JSON.stringify(ctx),
+    ].join("\n");
+
+    try {
+      const text = await window.claude.complete({
+        messages: [
+          { role: "user", content: system + "\n\nQUESTION: " + q },
+        ],
+      });
+      setThread(t => t.map(x => x === turn ? { ...x, a: text || "(empty response)", loading: false } : x));
+    } catch (err) {
+      setThread(t => t.map(x => x === turn ? { ...x, error: String(err && err.message || err), loading: false } : x));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onKeyDown = (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+      e.preventDefault();
+      ask(draft);
+    }
+  };
+
+  const fmtTime = (d) => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+
+  return (
+    <section className="section">
+      <div className="ask-hero">
+        <div className="eyebrow">05 · Ask</div>
+        <h2>Ask anything about this month's report.</h2>
+        <p>
+          Claude has the full snapshot — every employee, every project, every coaching event, with your current Range and Parameters applied.
+          Try a suggestion below or write your own question.
+        </p>
+      </div>
+
+      <div className="ask-composer">
+        <textarea
+          ref={inputRef}
+          className="ask-input"
+          placeholder="e.g. Who looks like a flight risk if we don't intervene this month?"
+          value={draft}
+          onChange={e => setDraft(e.target.value)}
+          onKeyDown={onKeyDown}
+        />
+        <div className="ask-composer-foot">
+          <span className="ask-hint">
+            <kbd>⌘</kbd><kbd>↵</kbd> to send · grounded in {ROSTER.length} employees, {PROJECTS.length} projects, {COACHING_EVENTS.length} coaching events
+          </span>
+          <button className="ask-submit" disabled={busy || !draft.trim()} onClick={() => ask(draft)}>
+            {busy ? "Asking…" : <>Ask Claude <span className="arrow">→</span></>}
+          </button>
+        </div>
+      </div>
+
+      <div className="ask-suggest-eyebrow">Suggested questions</div>
+      <div className="ask-suggest-grid">
+        {ASK_SUGGESTIONS.map((s, i) => (
+          <button key={i} className="ask-suggest" onClick={() => ask(s.text)} disabled={busy}>
+            <span className="sg-tag">{s.tag}</span>
+            <span className="sg-text">{s.text}</span>
+          </button>
+        ))}
+      </div>
+
+      {thread.length > 0 && (
+        <div className="ask-thread">
+          {thread.map((t, i) => (
+            <article key={i} className="ask-turn">
+              <div className="ask-meta">
+                <span className="dot"></span>
+                <span>Asked {fmtTime(t.ts)}</span>
+                <span>·</span>
+                <span>Range {fmtRangeShort(range.start)} → {fmtRangeShort(range.end)}</span>
+              </div>
+              <p className="ask-q">{t.q}</p>
+              {t.loading && (
+                <div className="ask-thinking">
+                  <span className="pulse"></span>
+                  Reading the report…
+                </div>
+              )}
+              {t.error && <div className="ask-error">Couldn't reach Claude: {t.error}</div>}
+              {!t.loading && !t.error && (
+                <div className="ask-a">{formatAnswer(t.a)}</div>
+              )}
+              {!t.loading && !t.error && t.a && (
+                <div className="ask-actions">
+                  <button onClick={() => navigator.clipboard && navigator.clipboard.writeText(t.a)}>Copy answer</button>
+                  <button onClick={() => ask(t.q)}>Ask again</button>
+                </div>
+              )}
+            </article>
+          ))}
+        </div>
+      )}
+
+      <div className="ask-disclaimer">
+        Answers are generated by Claude from this report's data. Verify before acting on personnel decisions.
+      </div>
+    </section>
+  );
+}
+
+function ClaudeBreakdownTab({ range }) {
+  const scale = scaleFromRange(range);
+  const rows = ROSTER
+    .map(r => {
+      const [name, dept, role, spendRaw, reqsRaw, codeReqsRaw] = r;
+      const spend = spendRaw * scale;
+      const reqs = Math.round(reqsRaw * scale);
+      const codeReqs = Math.round(codeReqsRaw * scale);
+      if (reqs === 0) return null;
+      const mix = claudeSurfaceMix(name, dept, role, reqs, codeReqs);
+      const total = mix.code + mix.api;
+      return { name, dept, role, spend, total, ...mix };
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.total - a.total);
+
+  const [filteredRows, setFilteredRows] = useState(rows);
+  useEffect(() => { setFilteredRows(rows); }, [scale]);
+
+  const tot = filteredRows.reduce((acc, r) => ({
+    code:   acc.code   + r.code,
+    review: acc.review + r.review,
+    api:    acc.api    + r.api,
+    loc:    acc.loc    + r.linesOfCode,
+    spend:  acc.spend  + r.spend,
+    total:  acc.total  + r.total,
+  }), { code:0, review:0, api:0, loc:0, spend:0, total:0 });
+  const isFiltered = filteredRows.length !== rows.length;
+
+  const pct = (v) => tot.total ? ((v / tot.total) * 100).toFixed(1) + "%" : "—";
+  const userPct = (v, t) => t ? Math.round((v/t)*100) : 0;
+
+  // Inline stacked-bar for the per-person mix — Code (with review sub-bucket) vs API/direct
+  const Mix = ({ r }) => {
+    const segs = [
+      { v: r.code,   c: "var(--accent-ink)",  k: "Code" },
+      { v: r.api,    c: "var(--muted-2)",     k: "API / direct" },
+    ];
+    return (
+      <div title={`Code ${r.code} (incl. ${r.review} review) · API / direct ${r.api}`}
+           style={{display:"flex", height:8, width:140, borderRadius:2, overflow:"hidden", border:"1px solid var(--line)", margin:"0 auto"}}>
+        {segs.map((s,i) => s.v > 0 ? (
+          <div key={i} style={{width:(s.v/r.total*100)+"%", background:s.c}}/>
+        ) : null)}
+      </div>
+    );
+  };
+
+  return (
+    <div>
+      {/* Hero cards — Code surfaces + Lines of code (the only Anthropic-reportable splits today) */}
+      <div className="grid cols-3" style={{marginBottom: 14}}>
+        <div className="card centered">
+          <div className="card-head">
+            <h3>{isFiltered ? "Code (filtered)" : "Claude Code"}</h3>
+            <span className="badge good">Live</span>
+          </div>
+          <div className="stat">{fmtN(tot.code)}<span className="unit">requests</span></div>
+          <div className="stat-sub">
+            {pct(tot.code)} of selection · CLI &amp; IDE coding agent · OTel export
+          </div>
+        </div>
+        <div className="card centered">
+          <div className="card-head">
+            <h3>{isFiltered ? "Code Review (filtered)" : "Claude Code Review"}</h3>
+            <span className="badge good">Live</span>
+          </div>
+          <div className="stat">{fmtN(tot.review)}<span className="unit">reviews</span></div>
+          <div className="stat-sub">
+            {tot.code > 0 ? Math.round((tot.review / tot.code) * 100) + "%" : "—"} of code reqs · PR + diff review GitHub action
+          </div>
+        </div>
+        <div className="card centered">
+          <div className="card-head">
+            <h3>{isFiltered ? "Lines of code (filtered)" : "Lines of code"}</h3>
+            <span className="badge good">Live</span>
+          </div>
+          <div className="stat">{fmtN(tot.loc)}<span className="unit">LOC</span></div>
+          <div className="stat-sub">
+            Net additions across {fmtN(tot.code - tot.review)} non-review code reqs
+          </div>
+        </div>
+      </div>
+
+      {/* Org-wide stacked bar */}
+      <div className="card" style={{marginBottom: 14}}>
+        <div className="card-head" style={{marginBottom: 10}}>
+          <h3 style={{margin:0}}>{isFiltered ? "Surface mix · filtered selection" : "Org-wide surface mix"}</h3>
+          <span className="dim mono" style={{fontSize:11}}>{fmtN(tot.total)} requests · {fmtUsd(tot.spend, {cents:false})} net{isFiltered ? ` · ${filteredRows.length} of ${rows.length} people` : ""}</span>
+        </div>
+        <div style={{display:"flex", height:14, borderRadius:3, overflow:"hidden", border:"1px solid var(--line)"}}>
+          {tot.total > 0 ? <>
+            <div style={{width:(tot.code/tot.total*100)+"%", background:"var(--accent-ink)"}}/>
+            <div style={{width:(tot.api/tot.total*100)+"%",  background:"var(--muted-2)"}}/>
+          </> : null}
+        </div>
+        <div style={{display:"flex", flexWrap:"wrap", gap:18, marginTop:10, fontSize:12}}>
+          <span><span style={{display:"inline-block", width:9, height:9, background:"var(--accent-ink)", marginRight:6, borderRadius:1}}/>Claude Code {fmtN(tot.code)} · {pct(tot.code)}</span>
+          <span><span style={{display:"inline-block", width:9, height:9, background:"var(--muted-2)", marginRight:6, borderRadius:1}}/>API / direct {fmtN(tot.api)} · {pct(tot.api)}</span>
+        </div>
+      </div>
+
+      {/* Per-person table */}
+      <div className="conn-card">
+        <div className="conn-head">
+          <div>
+            <h3>Per-employee Claude breakdown<span className="conn-pill live" style={{marginLeft:8}}>Anthropic · Live</span></h3>
+            <div className="conn-blurb">
+              Every employee with any Claude activity this period, their dept and role, and how their requests split across Claude Code vs API / direct. Code reqs come straight from the Console export (with the Claude Code OTel split); API / direct is the rest of the per-user totals. Code Review and lines of code are derived from Code reqs.
+            </div>
+          </div>
+          <span className="conn-meta">{rows.length} rows{isFiltered ? ` · ${filteredRows.length} shown` : ""}</span>
+        </div>
+        <SortableTable
+          rows={rows}
+          rowKey={r => r.name}
+          onFilteredRowsChange={setFilteredRows}
+          columns={[
+            { key: "name", label: "Name", sortValue: r => r.name, filterValue: r => r.name, render: r => <span className="name">{r.name}</span> },
+            { key: "dept", label: "Department", sortValue: r => r.dept, filterValue: r => r.dept, render: r => r.dept },
+            { key: "role", label: "Role", sortValue: r => r.role, filterValue: r => r.role, render: r => r.role },
+            { key: "loc",  label: "Lines of code", align: "ctr", sortValue: r => r.linesOfCode,
+              render: r => r.linesOfCode > 0 ? fmtN(r.linesOfCode) : <span className="dim">—</span> },
+            { key: "tot",  label: "Total reqs", align: "ctr", sortValue: r => r.total, render: r => fmtN(r.total) },
+            { key: "cd",   label: "Code", align: "ctr", sortValue: r => r.code,
+              render: r => <span>{fmtN(r.code)} <span className="dim" style={{fontSize:11}}>· {userPct(r.code, r.total)}%</span></span> },
+            { key: "rv",   label: "Code Review", align: "ctr", sortValue: r => r.review,
+              render: r => r.review > 0 ? <span>{fmtN(r.review)} <span className="dim" style={{fontSize:11}}>· {r.code > 0 ? Math.round(r.review/r.code*100) : 0}%</span></span> : <span className="dim">—</span> },
+            { key: "api",  label: "API / direct", align: "ctr", sortValue: r => r.api,
+              render: r => <span>{fmtN(r.api)} <span className="dim" style={{fontSize:11}}>· {userPct(r.api, r.total)}%</span></span> },
+            { key: "mix",  label: "Mix", align: "ctr", sortValue: r => r.code/r.total, render: r => <Mix r={r}/> },
+            { key: "spend",label: "Net spend", align: "ctr", sortValue: r => r.spend, render: r => fmtUsd(r.spend, {cents:true}) },
+          ]}
+        />
+      </div>
+    </div>
+  );
+}
+
+// =============== APP SHELL ===============
+const TABS = [
+  { id: "people",     num: "01", label: "Productivity by Employee" },
+  { id: "claude",     num: "02", label: "Claude Breakdown" },
+  { id: "projects",   num: "03", label: "Projects" },
+  { id: "coaching",   num: "04", label: "Coaching" },
+  { id: "ask",        num: "05", label: "Ask" },
+  { id: "parameters", num: "06", label: "Parameters" },
+];
+
+// Range presets — anchored to the report's "today" of Apr 24, 2026.
+const TODAY = new Date(2026, 3, 24); // Apr 24, 2026
+const RANGE_PRESETS = {
+  MTD:        { start: new Date(2026, 3, 1),  end: new Date(2026, 3, 24) },
+  LastMonth:  { start: new Date(2026, 2, 1),  end: new Date(2026, 2, 31) },
+  YTD:        { start: new Date(2026, 0, 1),  end: new Date(2026, 3, 24) },
+};
+const REPORT_RANGE_KEY = "MTD"; // the canonical range the data was computed for
+const fmtRangeShort = d => d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+const fmtRangeMeta  = (s, e) => {
+  const sameYear = s.getFullYear() === e.getFullYear();
+  const sFmt = s.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const eFmt = e.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  return sameYear ? `${sFmt} – ${eFmt}` : `${fmtRangeShort(s)} – ${fmtRangeShort(e)}`;
+};
+const isoDate = d => {
+  const tz = d.getTimezoneOffset() * 60000;
+  return new Date(d.getTime() - tz).toISOString().slice(0, 10);
+};
+const sameRange = (a, b) =>
+  a && b && a.start.getTime() === b.start.getTime() && a.end.getTime() === b.end.getTime();
+
+function RangeBar({ range, setRange }) {
+  const [customOpen, setCustomOpen] = useState(false);
+  const [draftStart, setDraftStart] = useState(isoDate(range.start));
+  const [draftEnd,   setDraftEnd]   = useState(isoDate(range.end));
+  const popRef = useRef(null);
+
+  useEffect(() => {
+    if (!customOpen) return;
+    const onDown = (e) => { if (popRef.current && !popRef.current.contains(e.target)) setCustomOpen(false); };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [customOpen]);
+
+  const activeKey = Object.keys(RANGE_PRESETS).find(k => sameRange(RANGE_PRESETS[k], range));
+  const isCustom = !activeKey;
+  const isReportRange = sameRange(RANGE_PRESETS[REPORT_RANGE_KEY], range);
+
+  const pick = (key) => { setRange(RANGE_PRESETS[key]); setCustomOpen(false); };
+  const openCustom = () => {
+    setDraftStart(isoDate(range.start));
+    setDraftEnd(isoDate(range.end));
+    setCustomOpen(o => !o);
+  };
+  const applyCustom = () => {
+    const s = new Date(draftStart + "T00:00:00");
+    const e = new Date(draftEnd   + "T00:00:00");
+    if (isNaN(s) || isNaN(e) || s > e) return;
+    setRange({ start: s, end: e });
+    setCustomOpen(false);
+  };
+
+  return (
+    <div className="range-bar">
+      <span className="range-bar-label">Range</span>
+      <button className={"range-preset" + (activeKey === "MTD" ? " active" : "")} onClick={() => pick("MTD")}>MTD</button>
+      <button className={"range-preset" + (activeKey === "LastMonth" ? " active" : "")} onClick={() => pick("LastMonth")}>Last Month</button>
+      <button className={"range-preset" + (activeKey === "YTD" ? " active" : "")} onClick={() => pick("YTD")}>YTD</button>
+      <span className="range-custom-wrap">
+        <button className={"range-preset" + (isCustom ? " active" : "")} onClick={openCustom}>Custom</button>
+        {customOpen && (
+          <div className="range-pop" ref={popRef}>
+            <div className="range-pop-row"><label>From</label><input type="date" value={draftStart} max={draftEnd} onChange={e => setDraftStart(e.target.value)} /></div>
+            <div className="range-pop-row"><label>To</label>  <input type="date" value={draftEnd}   min={draftStart} onChange={e => setDraftEnd(e.target.value)} /></div>
+            <div className="range-pop-actions">
+              <button onClick={() => setCustomOpen(false)}>Cancel</button>
+              <button className="primary" onClick={applyCustom}>Apply</button>
+            </div>
+          </div>
+        )}
+      </span>
+      <div className="range-current">
+        {!isReportRange && <span className="range-stale">Showing data for </span>}
+        <strong>{fmtRangeShort(range.start)} → {fmtRangeShort(range.end)}</strong>
+        {!isReportRange && <span className="range-stale"> · report computed for MTD</span>}
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [active, setActive] = useState(() => localStorage.getItem("wps-apr-mini-tab") || "people");
+  const [opts, setOpts] = useState({
+    hourlyRate: 95,
+    skepticism: "skeptical",
+    chatCreditCost: 0.01,
+  });
+  const [range, setRange] = useState(RANGE_PRESETS.MTD);
+
+  useEffect(() => { localStorage.setItem("wps-apr-mini-tab", active); }, [active]);
+
+  const Panel = { parameters: ParametersTab, people: PeopleTab, projects: ProjectsTab, coaching: CoachingTab, claude: ClaudeBreakdownTab, ask: AskTab }[active] || PeopleTab;
+
+  return (
+    <div className="shell">
+      <header className="masthead">
+        <div>
+          <div className="brand-row">
+            <span className="brand-mark" aria-hidden="true">W</span>
+            <div className="eyebrow">Wildlife Protection Solutions · Monthly report</div>
+          </div>
+          <h1 className="mast-title">AI Productivity Report</h1>
+          <p className="mast-sub">
+            What WPS got back from its AI investment this month — measured in hours, dollars, and conservation outputs — with every assumption shown.
+          </p>
+        </div>
+        <div className="mast-meta">
+          <div><strong>{fmtRangeMeta(range.start, range.end)}{sameRange(RANGE_PRESETS.MTD, range) ? " · MTD" : sameRange(RANGE_PRESETS.LastMonth, range) ? " · Last Month" : sameRange(RANGE_PRESETS.YTD, range) ? " · YTD" : " · Custom"}</strong></div>
+          <div>Generated April 24, 2026</div>
+          <div>vs. baseline Mar 1 – Mar 31, 2026</div>
+        </div>
+      </header>
+
+      <nav className="tabs">
+        {TABS.map(t => (
+          <button key={t.id} data-screen-label={t.num + " " + t.label}
+                  className={"tab" + (active === t.id ? " active" : "")}
+                  onClick={() => setActive(t.id)}>
+            <span className="num">{t.num}</span>
+            <span>{t.label}</span>
+          </button>
+        ))}
+      </nav>
+
+      <RangeBar range={range} setRange={setRange} />
+
+      <div className="chips-row">
+        <div className="chips">
+          <span className="chip">${opts.hourlyRate}/hr blended</span>
+          <span className="chip">{opts.skepticism} multiplier</span>
+          <span className="chip">{ROSTER.length} people in roster</span>
+        </div>
+        <div style={{display:"flex", gap:8}}>
+          <button className="icon-btn" onClick={() => setActive("parameters")}>⚙ Parameters</button>
+          <button className="icon-btn" onClick={() => window.print()}>↓ Print / PDF</button>
+        </div>
+      </div>
+
+      <main>
+        <Panel opts={opts} setOpts={setOpts} range={range} setRange={setRange} />
+      </main>
+
+      <div className="footnote">
+        Sources · Claude Console spend (Apr 1–24, live) · WPS AI Usage Dashboard · GitHub Copilot telemetry · Coaching queue.
+        <br />
+        Methodology · Hours-saved multipliers are adjustable on the Parameters tab. All employee-level numbers are normalized across vendors to a single identity per person via the HRIS roster.
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

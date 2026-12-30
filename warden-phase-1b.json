@@ -1,0 +1,16 @@
+{
+  "client_id": "https://raw.githubusercontent.com/DaveWeidner460/AI-Management/refs/heads/warden-phase-1b-signin/warden-phase-1b.json",
+  "client_name": "Warden Phase 1b",
+  "redirect_uris": [
+    "https://warden-phase-1b.wildlife-pro-6874.chatgpt.site/api/warden/return"
+  ],
+  "token_endpoint_auth_method": "none",
+  "grant_types": [
+    "authorization_code",
+    "refresh_token"
+  ],
+  "response_types": [
+    "code"
+  ],
+  "scope": "warden:read"
+}
